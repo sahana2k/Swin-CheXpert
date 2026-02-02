@@ -1,0 +1,40 @@
+# This config is for 5-class CheXpert classification using Swin-Tiny
+
+# 1. Base Configuration (Inherit the general Swin-Tiny settings)
+# Note: You can choose any of the swin_tiny_*.yaml files to inherit from.
+BASE: ['swin_tiny_patch4_window7_224.yaml'] 
+AMP_OPT_LEVEL: 'O0'
+# 2. Data Settings (Override)
+DATA:
+  # Set the dataset tag to match the new logic in build.py
+  DATASET: 'chexpert' 
+  # Set the image size (224 is standard for Swin-Tiny)
+  IMG_SIZE: 224
+  # Set the batch size per GPU (adjust this based on your A100 GPU memory limits)
+  BATCH_SIZE: 64 
+  
+# 3. Model Settings (Override)
+MODEL:
+  # Set the number of output classes to 5
+  NUM_CLASSES: 5
+  # The SwinTransformer model uses this parameter to create 5 parallel heads
+  # Choose 3 for the deepest head structure, or 0 for a single linear head. 3 is recommended.
+  # Since this is a specialized setting for the old NIH/CheXpert models, we set it explicitly.
+  # This corresponds to the setting in swin_transformer.py
+
+# 4. Training Settings (Adjust as needed)
+TRAIN:
+  # Reduce the maximum epochs since CheXpert training often converges faster than ImageNet
+  EPOCHS: 50 
+  # Use a smaller learning rate when fine-tuning on a small dataset (5e-4 is often too high)
+  BASE_LR: 5e-5 
+  # Set the starting learning rate for warmup
+  WARMUP_LR: 5e-7 
+  # Use gradient accumulation if BATCH_SIZE must be small but you want a large effective batch size
+  ACCUMULATION_STEPS: 1 
+  
+# 5. CheXpert Specific Settings (New section from config.py)
+CHEXPERT:
+  # This is the path to your CSV file, relative to the DATA.DATA_PATH root folder
+  CSV_PATH: 'CheXpert-v1.0-small/train.csv'
+  NUM_MLP_HEADS: 3
