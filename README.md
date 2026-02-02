@@ -1,7 +1,7 @@
 # SwinCheX
 
 This repo is the official implementation of ["SwinCheX: Multi-label classification on chest X-ray images with transformer"](). (Link will be added soon)
-
+Dataset : https://www.kaggle.com/datasets/ashery/chexpert
 
 ## Training on NIH (ChestX-ray14) dataset
 
