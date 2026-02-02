@@ -1,0 +1,915 @@
+
+=====================================================================
+This module is only for creating or activating Python environments:
+$ mamba create -n myenv -c conda-forge python=3 <package_name>
+$ source activate myenv
+
+Only run "pip install" after activating an environment.
+Running pip without activating an environment is known to cause issues.
+
+To list available environments:
+$ mamba info --envs
+
+Other uses are not tested. More info: https://links.asu.edu/solpy
+=====================================================================
+
+  
+Starting distributed training...
+/home/sholkal/.local/lib/python3.12/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+[rank0]:[W1118 14:52:31.074893732 ProcessGroupNCCL.cpp:5023] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can specify device_id in init_process_group() to force use of a particular device.
+=> merge config from configs/swin_tiny_patch4_window7_224.yaml
+=> merge config from configs/swin_tiny_chexpert_5class.yaml
+RANK and WORLD_SIZE in environ: 0/1
+[2025-11-18 14:52:31 swin_tiny_patch4_window7_224](main.py 413): INFO Full config saved to swin_tiny_patch4_window7_224/default/config.json
+[2025-11-18 14:52:31 swin_tiny_patch4_window7_224](main.py 416): INFO AMP_OPT_LEVEL: O0
+AUG:
+  AUTO_AUGMENT: rand-m9-mstd0.5-inc1
+  COLOR_JITTER: 0.4
+  CUTMIX: 0
+  CUTMIX_MINMAX: null
+  MIXUP: 0
+  MIXUP_MODE: batch
+  MIXUP_PROB: 1.0
+  MIXUP_SWITCH_PROB: 0.5
+  RECOUNT: 1
+  REMODE: pixel
+  REPROB: 0.25
+BASE:
+- swin_tiny_patch4_window7_224.yaml
+CHEXPERT:
+  CSV_PATH: CheXpert-v1.0-small/train.csv
+  NUM_CLASSES: 5
+  NUM_MLP_HEADS: 3
+DATA:
+  BATCH_SIZE: 64
+  CACHE_MODE: part
+  DATASET: chexpert
+  DATA_PATH: /scratch/sholkal/
+  IMG_SIZE: 224
+  INTERPOLATION: bicubic
+  NUM_WORKERS: 2
+  PIN_MEMORY: true
+  ZIP_MODE: false
+EVAL_MODE: false
+LOCAL_RANK: 0
+MODEL:
+  DROP_PATH_RATE: 0.2
+  DROP_RATE: 0.0
+  LABEL_SMOOTHING: 0.1
+  NAME: swin_tiny_patch4_window7_224
+  NUM_CLASSES: 5
+  RESUME: ''
+  SWIN:
+    APE: false
+    DEPTHS:
+    - 2
+    - 2
+    - 6
+    - 2
+    EMBED_DIM: 96
+    IN_CHANS: 3
+    MLP_RATIO: 4.0
+    NUM_HEADS:
+    - 3
+    - 6
+    - 12
+    - 24
+    PATCH_NORM: true
+    PATCH_SIZE: 4
+    QKV_BIAS: true
+    QK_SCALE: null
+    WINDOW_SIZE: 7
+  TYPE: swin
+NIH:
+  num_mlp_heads: 3
+  test_csv_path: ''
+  testset: ''
+  train_csv_path: ''
+  trainset: ''
+  valid_csv_path: ''
+  validset: ''
+OUTPUT: swin_tiny_patch4_window7_224/default
+PRINT_FREQ: 100
+SAVE_FREQ: 1
+SEED: 0
+TAG: default
+TEST:
+  CROP: true
+THROUGHPUT_MODE: false
+TRAIN:
+  ACCUMULATION_STEPS: 1
+  AUTO_RESUME: true
+  BASE_LR: 6.25e-06
+  CLIP_GRAD: 5.0
+  EPOCHS: 50
+  LR_SCHEDULER:
+    DECAY_EPOCHS: 30
+    DECAY_RATE: 0.1
+    NAME: cosine
+  MIN_LR: 6.25e-07
+  OPTIMIZER:
+    BETAS:
+    - 0.9
+    - 0.999
+    EPS: 1.0e-08
+    MOMENTUM: 0.9
+    NAME: adamw
+  START_EPOCH: 0
+  USE_CHECKPOINT: false
+  WARMUP_EPOCHS: 20
+  WARMUP_LR: 6.25e-08
+  WEIGHT_DECAY: 0.05
+
+local rank 0 / global rank 0 successfully build train dataset
+local rank 0 / global rank 0 successfully build val dataset
+[2025-11-18 14:52:32 swin_tiny_patch4_window7_224](main.py 82): INFO Creating model:swin/swin_tiny_patch4_window7_224
+/home/sholkal/.local/lib/python3.12/site-packages/torch/functional.py:554: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at /pytorch/aten/src/ATen/native/TensorShape.cpp:4322.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+[2025-11-18 14:52:33 swin_tiny_patch4_window7_224](main.py 85): INFO SwinTransformer(
+  (norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+  (avgpool): AdaptiveAvgPool1d(output_size=1)
+  (heads): ModuleList(
+    (0-4): 5 x Linear(in_features=768, out_features=384, bias=True)
+  )
+  (heads2): ModuleList(
+    (0-4): 5 x Linear(in_features=384, out_features=48, bias=True)
+  )
+  (heads3): ModuleList(
+    (0-4): 5 x Linear(in_features=48, out_features=48, bias=True)
+  )
+  (heads4): ModuleList(
+    (0-4): 5 x Linear(in_features=48, out_features=2, bias=True)
+  )
+  (relu): ReLU()
+  (patch_embed): PatchEmbed(
+    (proj): Conv2d(3, 96, kernel_size=(4, 4), stride=(4, 4))
+    (norm): LayerNorm((96,), eps=1e-05, elementwise_affine=True)
+  )
+  (pos_drop): Dropout(p=0.0, inplace=False)
+  (layers): ModuleList(
+    (0): BasicLayer(
+      dim=96, input_resolution=(56, 56), depth=2
+      (blocks): ModuleList(
+        (0): SwinTransformerBlock(
+          dim=96, input_resolution=(56, 56), num_heads=3, window_size=7, shift_size=0, mlp_ratio=4.0
+          (norm1): LayerNorm((96,), eps=1e-05, elementwise_affine=True)
+          (attn): WindowAttention(
+            dim=96, window_size=(7, 7), num_heads=3
+            (qkv): Linear(in_features=96, out_features=288, bias=True)
+            (attn_drop): Dropout(p=0.0, inplace=False)
+            (proj): Linear(in_features=96, out_features=96, bias=True)
+            (proj_drop): Dropout(p=0.0, inplace=False)
+            (softmax): Softmax(dim=-1)
+          )
+          (drop_path): Identity()
+          (norm2): LayerNorm((96,), eps=1e-05, elementwise_affine=True)
+          (mlp): Mlp(
+            (fc1): Linear(in_features=96, out_features=384, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=384, out_features=96, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+        )
+        (1): SwinTransformerBlock(
+          dim=96, input_resolution=(56, 56), num_heads=3, window_size=7, shift_size=3, mlp_ratio=4.0
+          (norm1): LayerNorm((96,), eps=1e-05, elementwise_affine=True)
+          (attn): WindowAttention(
+            dim=96, window_size=(7, 7), num_heads=3
+            (qkv): Linear(in_features=96, out_features=288, bias=True)
+            (attn_drop): Dropout(p=0.0, inplace=False)
+            (proj): Linear(in_features=96, out_features=96, bias=True)
+            (proj_drop): Dropout(p=0.0, inplace=False)
+            (softmax): Softmax(dim=-1)
+          )
+          (drop_path): DropPath()
+          (norm2): LayerNorm((96,), eps=1e-05, elementwise_affine=True)
+          (mlp): Mlp(
+            (fc1): Linear(in_features=96, out_features=384, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=384, out_features=96, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+        )
+      )
+      (downsample): PatchMerging(
+        input_resolution=(56, 56), dim=96
+        (reduction): Linear(in_features=384, out_features=192, bias=False)
+        (norm): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+      )
+    )
+    (1): BasicLayer(
+      dim=192, input_resolution=(28, 28), depth=2
+      (blocks): ModuleList(
+        (0): SwinTransformerBlock(
+          dim=192, input_resolution=(28, 28), num_heads=6, window_size=7, shift_size=0, mlp_ratio=4.0
+          (norm1): LayerNorm((192,), eps=1e-05, elementwise_affine=True)
+          (attn): WindowAttention(
+            dim=192, window_size=(7, 7), num_heads=6
+            (qkv): Linear(in_features=192, out_features=576, bias=True)
+            (attn_drop): Dropout(p=0.0, inplace=False)
+            (proj): Linear(in_features=192, out_features=192, bias=True)
+            (proj_drop): Dropout(p=0.0, inplace=False)
+            (softmax): Softmax(dim=-1)
+          )
+          (drop_path): DropPath()
+          (norm2): LayerNorm((192,), eps=1e-05, elementwise_affine=True)
+          (mlp): Mlp(
+            (fc1): Linear(in_features=192, out_features=768, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=768, out_features=192, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+        )
+        (1): SwinTransformerBlock(
+          dim=192, input_resolution=(28, 28), num_heads=6, window_size=7, shift_size=3, mlp_ratio=4.0
+          (norm1): LayerNorm((192,), eps=1e-05, elementwise_affine=True)
+          (attn): WindowAttention(
+            dim=192, window_size=(7, 7), num_heads=6
+            (qkv): Linear(in_features=192, out_features=576, bias=True)
+            (attn_drop): Dropout(p=0.0, inplace=False)
+            (proj): Linear(in_features=192, out_features=192, bias=True)
+            (proj_drop): Dropout(p=0.0, inplace=False)
+            (softmax): Softmax(dim=-1)
+          )
+          (drop_path): DropPath()
+          (norm2): LayerNorm((192,), eps=1e-05, elementwise_affine=True)
+          (mlp): Mlp(
+            (fc1): Linear(in_features=192, out_features=768, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=768, out_features=192, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+        )
+      )
+      (downsample): PatchMerging(
+        input_resolution=(28, 28), dim=192
+        (reduction): Linear(in_features=768, out_features=384, bias=False)
+        (norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+      )
+    )
+    (2): BasicLayer(
+      dim=384, input_resolution=(14, 14), depth=6
+      (blocks): ModuleList(
+        (0): SwinTransformerBlock(
+          dim=384, input_resolution=(14, 14), num_heads=12, window_size=7, shift_size=0, mlp_ratio=4.0
+          (norm1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+          (attn): WindowAttention(
+            dim=384, window_size=(7, 7), num_heads=12
+            (qkv): Linear(in_features=384, out_features=1152, bias=True)
+            (attn_drop): Dropout(p=0.0, inplace=False)
+            (proj): Linear(in_features=384, out_features=384, bias=True)
+            (proj_drop): Dropout(p=0.0, inplace=False)
+            (softmax): Softmax(dim=-1)
+          )
+          (drop_path): DropPath()
+          (norm2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+          (mlp): Mlp(
+            (fc1): Linear(in_features=384, out_features=1536, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=1536, out_features=384, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+        )
+        (1): SwinTransformerBlock(
+          dim=384, input_resolution=(14, 14), num_heads=12, window_size=7, shift_size=3, mlp_ratio=4.0
+          (norm1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+          (attn): WindowAttention(
+            dim=384, window_size=(7, 7), num_heads=12
+            (qkv): Linear(in_features=384, out_features=1152, bias=True)
+            (attn_drop): Dropout(p=0.0, inplace=False)
+            (proj): Linear(in_features=384, out_features=384, bias=True)
+            (proj_drop): Dropout(p=0.0, inplace=False)
+            (softmax): Softmax(dim=-1)
+          )
+          (drop_path): DropPath()
+          (norm2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+          (mlp): Mlp(
+            (fc1): Linear(in_features=384, out_features=1536, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=1536, out_features=384, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+        )
+        (2): SwinTransformerBlock(
+          dim=384, input_resolution=(14, 14), num_heads=12, window_size=7, shift_size=0, mlp_ratio=4.0
+          (norm1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+          (attn): WindowAttention(
+            dim=384, window_size=(7, 7), num_heads=12
+            (qkv): Linear(in_features=384, out_features=1152, bias=True)
+            (attn_drop): Dropout(p=0.0, inplace=False)
+            (proj): Linear(in_features=384, out_features=384, bias=True)
+            (proj_drop): Dropout(p=0.0, inplace=False)
+            (softmax): Softmax(dim=-1)
+          )
+          (drop_path): DropPath()
+          (norm2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+          (mlp): Mlp(
+            (fc1): Linear(in_features=384, out_features=1536, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=1536, out_features=384, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+        )
+        (3): SwinTransformerBlock(
+          dim=384, input_resolution=(14, 14), num_heads=12, window_size=7, shift_size=3, mlp_ratio=4.0
+          (norm1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+          (attn): WindowAttention(
+            dim=384, window_size=(7, 7), num_heads=12
+            (qkv): Linear(in_features=384, out_features=1152, bias=True)
+            (attn_drop): Dropout(p=0.0, inplace=False)
+            (proj): Linear(in_features=384, out_features=384, bias=True)
+            (proj_drop): Dropout(p=0.0, inplace=False)
+            (softmax): Softmax(dim=-1)
+          )
+          (drop_path): DropPath()
+          (norm2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+          (mlp): Mlp(
+            (fc1): Linear(in_features=384, out_features=1536, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=1536, out_features=384, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+        )
+        (4): SwinTransformerBlock(
+          dim=384, input_resolution=(14, 14), num_heads=12, window_size=7, shift_size=0, mlp_ratio=4.0
+          (norm1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+          (attn): WindowAttention(
+            dim=384, window_size=(7, 7), num_heads=12
+            (qkv): Linear(in_features=384, out_features=1152, bias=True)
+            (attn_drop): Dropout(p=0.0, inplace=False)
+            (proj): Linear(in_features=384, out_features=384, bias=True)
+            (proj_drop): Dropout(p=0.0, inplace=False)
+            (softmax): Softmax(dim=-1)
+          )
+          (drop_path): DropPath()
+          (norm2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+          (mlp): Mlp(
+            (fc1): Linear(in_features=384, out_features=1536, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=1536, out_features=384, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+        )
+        (5): SwinTransformerBlock(
+          dim=384, input_resolution=(14, 14), num_heads=12, window_size=7, shift_size=3, mlp_ratio=4.0
+          (norm1): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+          (attn): WindowAttention(
+            dim=384, window_size=(7, 7), num_heads=12
+            (qkv): Linear(in_features=384, out_features=1152, bias=True)
+            (attn_drop): Dropout(p=0.0, inplace=False)
+            (proj): Linear(in_features=384, out_features=384, bias=True)
+            (proj_drop): Dropout(p=0.0, inplace=False)
+            (softmax): Softmax(dim=-1)
+          )
+          (drop_path): DropPath()
+          (norm2): LayerNorm((384,), eps=1e-05, elementwise_affine=True)
+          (mlp): Mlp(
+            (fc1): Linear(in_features=384, out_features=1536, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=1536, out_features=384, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+        )
+      )
+      (downsample): PatchMerging(
+        input_resolution=(14, 14), dim=384
+        (reduction): Linear(in_features=1536, out_features=768, bias=False)
+        (norm): LayerNorm((1536,), eps=1e-05, elementwise_affine=True)
+      )
+    )
+    (3): BasicLayer(
+      dim=768, input_resolution=(7, 7), depth=2
+      (blocks): ModuleList(
+        (0-1): 2 x SwinTransformerBlock(
+          dim=768, input_resolution=(7, 7), num_heads=24, window_size=7, shift_size=0, mlp_ratio=4.0
+          (norm1): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+          (attn): WindowAttention(
+            dim=768, window_size=(7, 7), num_heads=24
+            (qkv): Linear(in_features=768, out_features=2304, bias=True)
+            (attn_drop): Dropout(p=0.0, inplace=False)
+            (proj): Linear(in_features=768, out_features=768, bias=True)
+            (proj_drop): Dropout(p=0.0, inplace=False)
+            (softmax): Softmax(dim=-1)
+          )
+          (drop_path): DropPath()
+          (norm2): LayerNorm((768,), eps=1e-05, elementwise_affine=True)
+          (mlp): Mlp(
+            (fc1): Linear(in_features=768, out_features=3072, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=3072, out_features=768, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+        )
+      )
+    )
+  )
+)
+[2025-11-18 14:52:33 swin_tiny_patch4_window7_224](main.py 94): INFO number of params: 29100484
+[2025-11-18 14:52:33 swin_tiny_patch4_window7_224](main.py 97): INFO number of GFLOPs: 4.49364096
+All checkpoints founded in swin_tiny_patch4_window7_224/default: ['ckpt_epoch_30.pth', 'ckpt_epoch_6.pth', 'ckpt_epoch_42.pth', 'ckpt_epoch_29.pth', 'ckpt_epoch_12.pth', 'ckpt_epoch_37.pth', 'ckpt_epoch_16.pth', 'ckpt_epoch_35.pth', 'ckpt_epoch_22.pth', 'ckpt_epoch_3.pth', 'ckpt_epoch_26.pth', 'ckpt_epoch_39.pth', 'ckpt_epoch_18.pth', 'ckpt_epoch_41.pth', 'ckpt_epoch_40.pth', 'ckpt_epoch_21.pth', 'ckpt_epoch_38.pth', 'ckpt_epoch_10.pth', 'ckpt_epoch_2.pth', 'ckpt_epoch_1.pth', 'ckpt_epoch_15.pth', 'ckpt_epoch_43.pth', 'ckpt_epoch_19.pth', 'ckpt_epoch_32.pth', 'ckpt_epoch_0.pth', 'ckpt_epoch_11.pth', 'ckpt_epoch_4.pth', 'ckpt_epoch_8.pth', 'ckpt_epoch_9.pth', 'ckpt_epoch_7.pth', 'ckpt_epoch_20.pth', 'ckpt_epoch_14.pth', 'ckpt_epoch_17.pth', 'ckpt_epoch_36.pth', 'ckpt_epoch_31.pth', 'ckpt_epoch_23.pth', 'ckpt_epoch_44.pth', 'ckpt_epoch_33.pth', 'ckpt_epoch_25.pth', 'ckpt_epoch_27.pth', 'ckpt_epoch_28.pth', 'ckpt_epoch_5.pth', 'ckpt_epoch_24.pth', 'ckpt_epoch_13.pth', 'ckpt_epoch_34.pth', 'ckpt_epoch_45.pth']
+The latest checkpoint founded: swin_tiny_patch4_window7_224/default/ckpt_epoch_45.pth
+[2025-11-18 14:52:33 swin_tiny_patch4_window7_224](main.py 121): INFO auto resuming from swin_tiny_patch4_window7_224/default/ckpt_epoch_45.pth
+[2025-11-18 14:52:33 swin_tiny_patch4_window7_224](utils.py 20): INFO ==============> Resuming form swin_tiny_patch4_window7_224/default/ckpt_epoch_45.pth....................
+[2025-11-18 14:52:35 swin_tiny_patch4_window7_224](utils.py 38): INFO Pretrain model loaded successfully!
+[2025-11-18 14:52:35 swin_tiny_patch4_window7_224](utils.py 48): INFO => loaded successfully 'swin_tiny_patch4_window7_224/default/ckpt_epoch_45.pth' (epoch 45)
+[2025-11-18 14:52:55 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 19.251 (19.251)	Loss 0.4725 (0.4725)	Acc@1 82.812 (82.812)	Mem 1603MB	Class 0
+[2025-11-18 14:52:55 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.002 (0.002)	Loss 0.2226 (0.2226)	Acc@1 92.188 (92.188)	Mem 1603MB	Class 1
+[2025-11-18 14:52:55 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.1756 (0.1756)	Acc@1 95.312 (95.312)	Mem 1603MB	Class 2
+[2025-11-18 14:52:55 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.4741 (0.4741)	Acc@1 76.562 (76.562)	Mem 1603MB	Class 3
+[2025-11-18 14:52:55 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.6739 (0.6739)	Acc@1 59.375 (59.375)	Mem 1603MB	Class 4
+[2025-11-18 14:57:46 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.057 (3.077)	Loss 0.3534 (0.4159)	Acc@1 87.500 (84.777)	Mem 1603MB	Class 0
+[2025-11-18 14:57:46 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.001)	Loss 0.3290 (0.3497)	Acc@1 87.500 (87.020)	Mem 1603MB	Class 1
+[2025-11-18 14:57:46 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.1870 (0.2414)	Acc@1 95.312 (93.239)	Mem 1603MB	Class 2
+[2025-11-18 14:57:46 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.5545 (0.4970)	Acc@1 70.312 (74.923)	Mem 1603MB	Class 3
+[2025-11-18 14:57:46 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.5198 (0.5486)	Acc@1 71.875 (71.890)	Mem 1603MB	Class 4
+[2025-11-18 15:01:57 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.057 (2.789)	Loss 0.3120 (0.4250)	Acc@1 90.625 (84.258)	Mem 1603MB	Class 0
+[2025-11-18 15:01:57 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.001)	Loss 0.3823 (0.3460)	Acc@1 87.500 (87.189)	Mem 1603MB	Class 1
+[2025-11-18 15:01:57 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.2735 (0.2435)	Acc@1 92.188 (93.190)	Mem 1603MB	Class 2
+[2025-11-18 15:01:57 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.5191 (0.4970)	Acc@1 73.438 (75.000)	Mem 1603MB	Class 3
+[2025-11-18 15:01:57 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.4877 (0.5483)	Acc@1 81.250 (71.937)	Mem 1603MB	Class 4
+[2025-11-18 15:06:28 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.057 (2.763)	Loss 0.4263 (0.4233)	Acc@1 84.375 (84.302)	Mem 1603MB	Class 0
+[2025-11-18 15:06:28 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.001)	Loss 0.4687 (0.3409)	Acc@1 82.812 (87.500)	Mem 1603MB	Class 1
+[2025-11-18 15:06:28 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.2535 (0.2455)	Acc@1 93.750 (93.039)	Mem 1603MB	Class 2
+[2025-11-18 15:06:28 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.4297 (0.4915)	Acc@1 79.688 (75.384)	Mem 1603MB	Class 3
+[2025-11-18 15:06:28 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.5931 (0.5493)	Acc@1 67.188 (71.574)	Mem 1603MB	Class 4
+[2025-11-18 15:10:52 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 3.886 (2.734)	Loss 0.4570 (0.4254)	Acc@1 81.250 (84.246)	Mem 1603MB	Class 0
+[2025-11-18 15:10:52 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.002 (0.001)	Loss 0.3087 (0.3399)	Acc@1 89.062 (87.555)	Mem 1603MB	Class 1
+[2025-11-18 15:10:52 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.2161 (0.2478)	Acc@1 93.750 (92.959)	Mem 1603MB	Class 2
+[2025-11-18 15:10:52 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.3859 (0.4921)	Acc@1 81.250 (75.323)	Mem 1603MB	Class 3
+[2025-11-18 15:10:52 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.4972 (0.5509)	Acc@1 68.750 (71.466)	Mem 1603MB	Class 4
+[2025-11-18 15:15:08 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 4.500 (2.697)	Loss 0.3753 (0.4230)	Acc@1 87.500 (84.422)	Mem 1603MB	Class 0
+[2025-11-18 15:15:08 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.001)	Loss 0.2415 (0.3407)	Acc@1 92.188 (87.494)	Mem 1603MB	Class 1
+[2025-11-18 15:15:08 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.1678 (0.2474)	Acc@1 95.312 (92.992)	Mem 1603MB	Class 2
+[2025-11-18 15:15:08 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.4222 (0.4891)	Acc@1 82.812 (75.596)	Mem 1603MB	Class 3
+[2025-11-18 15:15:08 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.5384 (0.5501)	Acc@1 78.125 (71.610)	Mem 1603MB	Class 4
+[2025-11-18 15:18:26 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 84.379	Acc@5 0.000	Validation AUC 0.60195	Class 0
+[2025-11-18 15:18:26 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 87.685	Acc@5 0.000	Validation AUC 0.72902	Class 1
+[2025-11-18 15:18:26 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 93.135	Acc@5 0.000	Validation AUC 0.63178	Class 2
+[2025-11-18 15:18:26 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 75.787	Acc@5 0.000	Validation AUC 0.76040	Class 3
+[2025-11-18 15:18:26 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 71.659	Acc@5 0.000	Validation AUC 0.78057	Class 4
+[2025-11-18 15:18:26 swin_tiny_patch4_window7_224](main.py 344): INFO Validation MEAN AUC: 0.70074
+[2025-11-18 15:18:26 swin_tiny_patch4_window7_224](main.py 128): INFO Mean Accuracy of the network on the 38206 validation images: 82.53%
+[2025-11-18 15:18:26 swin_tiny_patch4_window7_224](main.py 129): INFO Mean Loss of the network on the 38206 validation images: 0.40848
+[2025-11-18 15:18:28 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 2.398 (2.398)	Loss 0.4725 (0.4725)	Acc@1 82.812 (82.812)	Mem 1603MB	Class 0
+[2025-11-18 15:18:28 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.2226 (0.2226)	Acc@1 92.188 (92.188)	Mem 1603MB	Class 1
+[2025-11-18 15:18:28 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.1756 (0.1756)	Acc@1 95.312 (95.312)	Mem 1603MB	Class 2
+[2025-11-18 15:18:28 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.4741 (0.4741)	Acc@1 76.562 (76.562)	Mem 1603MB	Class 3
+[2025-11-18 15:18:28 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.6739 (0.6739)	Acc@1 59.375 (59.375)	Mem 1603MB	Class 4
+[2025-11-18 15:21:19 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 1.816 (1.717)	Loss 0.3534 (0.4159)	Acc@1 87.500 (84.777)	Mem 1603MB	Class 0
+[2025-11-18 15:21:19 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.001)	Loss 0.3290 (0.3497)	Acc@1 87.500 (87.020)	Mem 1603MB	Class 1
+[2025-11-18 15:21:19 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.1870 (0.2414)	Acc@1 95.312 (93.239)	Mem 1603MB	Class 2
+[2025-11-18 15:21:19 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.5545 (0.4970)	Acc@1 70.312 (74.923)	Mem 1603MB	Class 3
+[2025-11-18 15:21:19 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.5198 (0.5486)	Acc@1 71.875 (71.890)	Mem 1603MB	Class 4
+[2025-11-18 15:24:16 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 1.421 (1.741)	Loss 0.3120 (0.4250)	Acc@1 90.625 (84.258)	Mem 1603MB	Class 0
+[2025-11-18 15:24:16 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.3823 (0.3460)	Acc@1 87.500 (87.189)	Mem 1603MB	Class 1
+[2025-11-18 15:24:16 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.2735 (0.2435)	Acc@1 92.188 (93.190)	Mem 1603MB	Class 2
+[2025-11-18 15:24:16 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.5191 (0.4970)	Acc@1 73.438 (75.000)	Mem 1603MB	Class 3
+[2025-11-18 15:24:16 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.4877 (0.5483)	Acc@1 81.250 (71.937)	Mem 1603MB	Class 4
+[2025-11-18 15:26:49 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.057 (1.671)	Loss 0.4263 (0.4233)	Acc@1 84.375 (84.302)	Mem 1603MB	Class 0
+[2025-11-18 15:26:49 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.001)	Loss 0.4687 (0.3409)	Acc@1 82.812 (87.500)	Mem 1603MB	Class 1
+[2025-11-18 15:26:49 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.2535 (0.2455)	Acc@1 93.750 (93.039)	Mem 1603MB	Class 2
+[2025-11-18 15:26:49 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.4297 (0.4915)	Acc@1 79.688 (75.384)	Mem 1603MB	Class 3
+[2025-11-18 15:26:49 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.5931 (0.5493)	Acc@1 67.188 (71.574)	Mem 1603MB	Class 4
+[2025-11-18 15:29:08 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.056 (1.600)	Loss 0.4570 (0.4254)	Acc@1 81.250 (84.246)	Mem 1603MB	Class 0
+[2025-11-18 15:29:08 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.001)	Loss 0.3087 (0.3399)	Acc@1 89.062 (87.555)	Mem 1603MB	Class 1
+[2025-11-18 15:29:08 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.2161 (0.2478)	Acc@1 93.750 (92.959)	Mem 1603MB	Class 2
+[2025-11-18 15:29:08 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.3859 (0.4921)	Acc@1 81.250 (75.323)	Mem 1603MB	Class 3
+[2025-11-18 15:29:08 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.4972 (0.5509)	Acc@1 68.750 (71.466)	Mem 1603MB	Class 4
+[2025-11-18 15:31:20 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.056 (1.543)	Loss 0.3753 (0.4230)	Acc@1 87.500 (84.422)	Mem 1603MB	Class 0
+[2025-11-18 15:31:20 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.002 (0.001)	Loss 0.2415 (0.3407)	Acc@1 92.188 (87.494)	Mem 1603MB	Class 1
+[2025-11-18 15:31:20 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.1678 (0.2474)	Acc@1 95.312 (92.992)	Mem 1603MB	Class 2
+[2025-11-18 15:31:20 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.4222 (0.4891)	Acc@1 82.812 (75.596)	Mem 1603MB	Class 3
+[2025-11-18 15:31:20 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.5384 (0.5501)	Acc@1 78.125 (71.610)	Mem 1603MB	Class 4
+[2025-11-18 15:33:29 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 84.379	Acc@5 0.000	Test AUC 0.60195	Class 0
+[2025-11-18 15:33:29 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 87.685	Acc@5 0.000	Test AUC 0.72902	Class 1
+[2025-11-18 15:33:29 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 93.135	Acc@5 0.000	Test AUC 0.63178	Class 2
+[2025-11-18 15:33:29 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 75.787	Acc@5 0.000	Test AUC 0.76040	Class 3
+[2025-11-18 15:33:29 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 71.659	Acc@5 0.000	Test AUC 0.78057	Class 4
+[2025-11-18 15:33:29 swin_tiny_patch4_window7_224](main.py 344): INFO Test MEAN AUC: 0.70074
+[2025-11-18 15:33:29 swin_tiny_patch4_window7_224](main.py 131): INFO Mean Accuracy of the network on the 38206 test images: 82.53%
+[2025-11-18 15:33:29 swin_tiny_patch4_window7_224](main.py 132): INFO Mean Loss of the network on the 38206 test images: 0.40848
+[2025-11-18 15:33:29 swin_tiny_patch4_window7_224](main.py 141): INFO Start training
+[2025-11-18 15:33:35 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][0/2387]	eta 4:06:26 lr 0.000001	time 6.1945 (6.1945)	loss 2.1782 (2.1782)	grad_norm 9.4296 (9.4296)	mem 7074MB
+[2025-11-18 15:37:10 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][100/2387]	eta 1:23:12 lr 0.000001	time 0.1840 (2.1832)	loss 2.1270 (2.1763)	grad_norm 9.0684 (8.4824)	mem 7143MB
+[2025-11-18 15:41:03 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][200/2387]	eta 1:22:18 lr 0.000001	time 0.1840 (2.2582)	loss 2.0517 (2.1795)	grad_norm 8.4957 (8.6547)	mem 7143MB
+[2025-11-18 15:44:47 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][300/2387]	eta 1:18:18 lr 0.000001	time 3.3075 (2.2514)	loss 2.4034 (2.1811)	grad_norm 7.9170 (8.5710)	mem 7143MB
+[2025-11-18 15:48:41 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][400/2387]	eta 1:15:15 lr 0.000001	time 4.5583 (2.2725)	loss 2.2542 (2.1762)	grad_norm 12.9946 (8.5980)	mem 7143MB
+[2025-11-18 15:53:02 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][500/2387]	eta 1:13:36 lr 0.000001	time 7.5080 (2.3404)	loss 1.6128 (2.1729)	grad_norm 12.0523 (8.5230)	mem 7143MB
+[2025-11-18 15:57:29 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][600/2387]	eta 1:11:19 lr 0.000001	time 3.2827 (2.3948)	loss 2.2356 (2.1693)	grad_norm 9.5365 (8.5786)	mem 7143MB
+[2025-11-18 16:01:35 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][700/2387]	eta 1:07:36 lr 0.000001	time 4.7541 (2.4046)	loss 2.0054 (2.1653)	grad_norm 7.8944 (8.5288)	mem 7143MB
+[2025-11-18 16:06:38 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][800/2387]	eta 1:05:41 lr 0.000001	time 0.1845 (2.4834)	loss 2.1897 (2.1624)	grad_norm 7.5589 (8.5135)	mem 7143MB
+[2025-11-18 16:11:19 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][900/2387]	eta 1:02:26 lr 0.000001	time 3.0218 (2.5192)	loss 2.1833 (2.1627)	grad_norm 9.3392 (8.5073)	mem 7143MB
+[2025-11-18 16:15:18 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][1000/2387]	eta 0:57:55 lr 0.000001	time 0.1841 (2.5060)	loss 2.0719 (2.1646)	grad_norm 7.2277 (8.5103)	mem 7143MB
+[2025-11-18 16:19:34 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][1100/2387]	eta 0:53:51 lr 0.000001	time 2.6734 (2.5110)	loss 2.2855 (2.1675)	grad_norm 8.8851 (8.4905)	mem 7143MB
+[2025-11-18 16:23:41 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][1200/2387]	eta 0:49:36 lr 0.000001	time 2.0326 (2.5077)	loss 2.2698 (2.1673)	grad_norm 6.9020 (8.4918)	mem 7143MB
+[2025-11-18 16:27:48 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][1300/2387]	eta 0:45:22 lr 0.000001	time 4.6176 (2.5045)	loss 2.0872 (2.1663)	grad_norm 7.8992 (8.5081)	mem 7143MB
+[2025-11-18 16:31:35 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][1400/2387]	eta 0:40:55 lr 0.000001	time 4.3113 (2.4878)	loss 1.9364 (2.1653)	grad_norm 7.5983 (8.5193)	mem 7143MB
+[2025-11-18 16:35:24 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][1500/2387]	eta 0:36:34 lr 0.000001	time 3.6471 (2.4745)	loss 2.1600 (2.1667)	grad_norm 8.9151 (8.5338)	mem 7143MB
+[2025-11-18 16:39:35 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][1600/2387]	eta 0:32:29 lr 0.000001	time 4.7128 (2.4771)	loss 2.1548 (2.1655)	grad_norm 9.8775 (8.5264)	mem 7143MB
+[2025-11-18 16:44:01 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][1700/2387]	eta 0:28:29 lr 0.000001	time 4.4354 (2.4878)	loss 2.1099 (2.1654)	grad_norm 7.8201 (8.5403)	mem 7143MB
+[2025-11-18 16:48:05 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][1800/2387]	eta 0:24:18 lr 0.000001	time 4.9311 (2.4854)	loss 2.2204 (2.1660)	grad_norm 11.7587 (8.5535)	mem 7143MB
+[2025-11-18 16:52:25 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][1900/2387]	eta 0:20:13 lr 0.000001	time 4.2686 (2.4910)	loss 2.1380 (2.1681)	grad_norm 7.1857 (8.5505)	mem 7143MB
+[2025-11-18 16:56:57 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][2000/2387]	eta 0:16:08 lr 0.000001	time 4.9115 (2.5024)	loss 2.2016 (2.1675)	grad_norm 7.8074 (8.5619)	mem 7143MB
+[2025-11-18 17:01:47 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][2100/2387]	eta 0:12:03 lr 0.000001	time 4.3087 (2.5214)	loss 2.1723 (2.1680)	grad_norm 11.4437 (8.5828)	mem 7143MB
+[2025-11-18 17:06:33 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][2200/2387]	eta 0:07:54 lr 0.000001	time 6.7954 (2.5367)	loss 2.0254 (2.1671)	grad_norm 7.1840 (8.5843)	mem 7143MB
+[2025-11-18 17:11:19 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [46/50][2300/2387]	eta 0:03:41 lr 0.000001	time 4.5451 (2.5510)	loss 2.0184 (2.1673)	grad_norm 7.0782 (8.5897)	mem 7143MB
+[2025-11-18 17:15:25 swin_tiny_patch4_window7_224](main.py 248): INFO Train: [46/50]	lr 0.000001	time 5.6142 (2.5621)	loss 2.1853 (2.1678)	grad_norm 6.3482 (8.5980)	mem 7143MB
+[2025-11-18 17:15:25 swin_tiny_patch4_window7_224](main.py 256): INFO EPOCH 46 training takes 1:41:55
+[2025-11-18 17:15:25 swin_tiny_patch4_window7_224](utils.py 68): INFO swin_tiny_patch4_window7_224/default/ckpt_epoch_46.pth saving......
+[2025-11-18 17:15:27 swin_tiny_patch4_window7_224](utils.py 70): INFO swin_tiny_patch4_window7_224/default/ckpt_epoch_46.pth saved !!!
+[2025-11-18 17:15:33 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 6.553 (6.553)	Loss 0.4745 (0.4745)	Acc@1 82.812 (82.812)	Mem 7143MB	Class 0
+[2025-11-18 17:15:33 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.2260 (0.2260)	Acc@1 92.188 (92.188)	Mem 7143MB	Class 1
+[2025-11-18 17:15:33 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.1757 (0.1757)	Acc@1 95.312 (95.312)	Mem 7143MB	Class 2
+[2025-11-18 17:15:33 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.4771 (0.4771)	Acc@1 76.562 (76.562)	Mem 7143MB	Class 3
+[2025-11-18 17:15:33 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.6764 (0.6764)	Acc@1 59.375 (59.375)	Mem 7143MB	Class 4
+[2025-11-18 17:21:03 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 10.142 (3.329)	Loss 0.3516 (0.4155)	Acc@1 87.500 (84.777)	Mem 7143MB	Class 0
+[2025-11-18 17:21:03 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.002 (0.001)	Loss 0.3319 (0.3491)	Acc@1 87.500 (87.020)	Mem 7143MB	Class 1
+[2025-11-18 17:21:03 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.1866 (0.2415)	Acc@1 95.312 (93.239)	Mem 7143MB	Class 2
+[2025-11-18 17:21:03 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.5545 (0.4961)	Acc@1 71.875 (75.062)	Mem 7143MB	Class 3
+[2025-11-18 17:21:03 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.5198 (0.5487)	Acc@1 70.312 (71.906)	Mem 7143MB	Class 4
+[2025-11-18 17:25:52 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 4.144 (3.107)	Loss 0.3095 (0.4248)	Acc@1 90.625 (84.258)	Mem 7143MB	Class 0
+[2025-11-18 17:25:52 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.001)	Loss 0.3812 (0.3455)	Acc@1 87.500 (87.189)	Mem 7143MB	Class 1
+[2025-11-18 17:25:52 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.2734 (0.2435)	Acc@1 92.188 (93.190)	Mem 7143MB	Class 2
+[2025-11-18 17:25:52 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.5173 (0.4964)	Acc@1 73.438 (75.054)	Mem 7143MB	Class 3
+[2025-11-18 17:25:52 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.4891 (0.5476)	Acc@1 82.812 (72.108)	Mem 7143MB	Class 4
+[2025-11-18 17:30:35 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.057 (3.015)	Loss 0.4252 (0.4232)	Acc@1 84.375 (84.302)	Mem 7143MB	Class 0
+[2025-11-18 17:30:35 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.001)	Loss 0.4606 (0.3404)	Acc@1 82.812 (87.500)	Mem 7143MB	Class 1
+[2025-11-18 17:30:35 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.2540 (0.2457)	Acc@1 93.750 (93.039)	Mem 7143MB	Class 2
+[2025-11-18 17:30:35 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.4298 (0.4911)	Acc@1 79.688 (75.405)	Mem 7143MB	Class 3
+[2025-11-18 17:30:35 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.5905 (0.5487)	Acc@1 65.625 (71.735)	Mem 7143MB	Class 4
+[2025-11-18 17:35:02 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 1.384 (2.930)	Loss 0.4581 (0.4252)	Acc@1 81.250 (84.246)	Mem 7143MB	Class 0
+[2025-11-18 17:35:02 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.001)	Loss 0.3068 (0.3392)	Acc@1 89.062 (87.555)	Mem 7143MB	Class 1
+[2025-11-18 17:35:02 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.2178 (0.2481)	Acc@1 93.750 (92.959)	Mem 7143MB	Class 2
+[2025-11-18 17:35:02 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.3891 (0.4918)	Acc@1 79.688 (75.331)	Mem 7143MB	Class 3
+[2025-11-18 17:35:02 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.4965 (0.5502)	Acc@1 75.000 (71.680)	Mem 7143MB	Class 4
+[2025-11-18 17:39:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.057 (2.851)	Loss 0.3729 (0.4227)	Acc@1 87.500 (84.422)	Mem 7143MB	Class 0
+[2025-11-18 17:39:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.001)	Loss 0.2417 (0.3401)	Acc@1 92.188 (87.494)	Mem 7143MB	Class 1
+[2025-11-18 17:39:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.1684 (0.2476)	Acc@1 95.312 (92.992)	Mem 7143MB	Class 2
+[2025-11-18 17:39:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.4273 (0.4887)	Acc@1 82.812 (75.611)	Mem 7143MB	Class 3
+[2025-11-18 17:39:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.5418 (0.5493)	Acc@1 78.125 (71.806)	Mem 7143MB	Class 4
+[2025-11-18 17:43:52 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 84.379	Acc@5 0.000	Validation AUC 0.60306	Class 0
+[2025-11-18 17:43:52 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 87.685	Acc@5 0.000	Validation AUC 0.73298	Class 1
+[2025-11-18 17:43:52 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 93.135	Acc@5 0.000	Validation AUC 0.63058	Class 2
+[2025-11-18 17:43:52 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 75.813	Acc@5 0.000	Validation AUC 0.76104	Class 3
+[2025-11-18 17:43:52 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 71.868	Acc@5 0.000	Validation AUC 0.78164	Class 4
+[2025-11-18 17:43:52 swin_tiny_patch4_window7_224](main.py 344): INFO Validation MEAN AUC: 0.70186
+[2025-11-18 17:43:52 swin_tiny_patch4_window7_224](main.py 151): INFO Mean Accuracy of the network on the 38206 validation images: 82.58%
+[2025-11-18 17:43:52 swin_tiny_patch4_window7_224](main.py 152): INFO Mean Loss of the network on the 38206 validation images: 0.40811
+[2025-11-18 17:43:56 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 4.415 (4.415)	Loss 0.4745 (0.4745)	Acc@1 82.812 (82.812)	Mem 7143MB	Class 0
+[2025-11-18 17:43:56 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.2260 (0.2260)	Acc@1 92.188 (92.188)	Mem 7143MB	Class 1
+[2025-11-18 17:43:56 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.1757 (0.1757)	Acc@1 95.312 (95.312)	Mem 7143MB	Class 2
+[2025-11-18 17:43:56 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.4771 (0.4771)	Acc@1 76.562 (76.562)	Mem 7143MB	Class 3
+[2025-11-18 17:43:56 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.6764 (0.6764)	Acc@1 59.375 (59.375)	Mem 7143MB	Class 4
+[2025-11-18 17:48:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 3.290 (2.466)	Loss 0.3516 (0.4155)	Acc@1 87.500 (84.777)	Mem 7143MB	Class 0
+[2025-11-18 17:48:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.3319 (0.3491)	Acc@1 87.500 (87.020)	Mem 7143MB	Class 1
+[2025-11-18 17:48:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.1866 (0.2415)	Acc@1 95.312 (93.239)	Mem 7143MB	Class 2
+[2025-11-18 17:48:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.5545 (0.4961)	Acc@1 71.875 (75.062)	Mem 7143MB	Class 3
+[2025-11-18 17:48:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.5198 (0.5487)	Acc@1 70.312 (71.906)	Mem 7143MB	Class 4
+[2025-11-18 17:51:55 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 3.948 (2.401)	Loss 0.3095 (0.4248)	Acc@1 90.625 (84.258)	Mem 7143MB	Class 0
+[2025-11-18 17:51:55 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.3812 (0.3455)	Acc@1 87.500 (87.189)	Mem 7143MB	Class 1
+[2025-11-18 17:51:55 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.2734 (0.2435)	Acc@1 92.188 (93.190)	Mem 7143MB	Class 2
+[2025-11-18 17:51:55 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.5173 (0.4964)	Acc@1 73.438 (75.054)	Mem 7143MB	Class 3
+[2025-11-18 17:51:55 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.4891 (0.5476)	Acc@1 82.812 (72.108)	Mem 7143MB	Class 4
+[2025-11-18 17:55:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 3.549 (2.363)	Loss 0.4252 (0.4232)	Acc@1 84.375 (84.302)	Mem 7143MB	Class 0
+[2025-11-18 17:55:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.4606 (0.3404)	Acc@1 82.812 (87.500)	Mem 7143MB	Class 1
+[2025-11-18 17:55:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.2540 (0.2457)	Acc@1 93.750 (93.039)	Mem 7143MB	Class 2
+[2025-11-18 17:55:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.4298 (0.4911)	Acc@1 79.688 (75.405)	Mem 7143MB	Class 3
+[2025-11-18 17:55:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.5905 (0.5487)	Acc@1 65.625 (71.735)	Mem 7143MB	Class 4
+[2025-11-18 18:00:06 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 1.647 (2.427)	Loss 0.4581 (0.4252)	Acc@1 81.250 (84.246)	Mem 7143MB	Class 0
+[2025-11-18 18:00:06 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.001)	Loss 0.3068 (0.3392)	Acc@1 89.062 (87.555)	Mem 7143MB	Class 1
+[2025-11-18 18:00:06 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.2178 (0.2481)	Acc@1 93.750 (92.959)	Mem 7143MB	Class 2
+[2025-11-18 18:00:06 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.3891 (0.4918)	Acc@1 79.688 (75.331)	Mem 7143MB	Class 3
+[2025-11-18 18:00:06 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.4965 (0.5502)	Acc@1 75.000 (71.680)	Mem 7143MB	Class 4
+[2025-11-18 18:04:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.057 (2.411)	Loss 0.3729 (0.4227)	Acc@1 87.500 (84.422)	Mem 7143MB	Class 0
+[2025-11-18 18:04:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.001)	Loss 0.2417 (0.3401)	Acc@1 92.188 (87.494)	Mem 7143MB	Class 1
+[2025-11-18 18:04:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.1684 (0.2476)	Acc@1 95.312 (92.992)	Mem 7143MB	Class 2
+[2025-11-18 18:04:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.4273 (0.4887)	Acc@1 82.812 (75.611)	Mem 7143MB	Class 3
+[2025-11-18 18:04:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.5418 (0.5493)	Acc@1 78.125 (71.806)	Mem 7143MB	Class 4
+[2025-11-18 18:08:03 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 84.379	Acc@5 0.000	Test AUC 0.60306	Class 0
+[2025-11-18 18:08:03 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 87.685	Acc@5 0.000	Test AUC 0.73298	Class 1
+[2025-11-18 18:08:03 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 93.135	Acc@5 0.000	Test AUC 0.63058	Class 2
+[2025-11-18 18:08:03 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 75.813	Acc@5 0.000	Test AUC 0.76104	Class 3
+[2025-11-18 18:08:03 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 71.868	Acc@5 0.000	Test AUC 0.78164	Class 4
+[2025-11-18 18:08:03 swin_tiny_patch4_window7_224](main.py 344): INFO Test MEAN AUC: 0.70186
+[2025-11-18 18:08:03 swin_tiny_patch4_window7_224](main.py 154): INFO Mean Accuracy of the network on the 38206 test images: 82.58%
+[2025-11-18 18:08:03 swin_tiny_patch4_window7_224](main.py 155): INFO Mean Loss of the network on the 38206 test images: 0.40811
+[2025-11-18 18:08:03 swin_tiny_patch4_window7_224](main.py 157): INFO Test Max mean accuracy: 82.58%
+[2025-11-18 18:08:10 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][0/2387]	eta 4:10:21 lr 0.000001	time 6.2929 (6.2929)	loss 2.2776 (2.2776)	grad_norm 8.6180 (8.6180)	mem 7143MB
+[2025-11-18 18:13:04 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][100/2387]	eta 1:53:36 lr 0.000001	time 5.1758 (2.9804)	loss 2.0932 (2.1476)	grad_norm 8.5453 (8.7140)	mem 7143MB
+[2025-11-18 18:17:46 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][200/2387]	eta 1:45:39 lr 0.000001	time 0.1841 (2.8986)	loss 2.0972 (2.1509)	grad_norm 8.9248 (8.7028)	mem 7143MB
+[2025-11-18 18:22:43 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][300/2387]	eta 1:41:41 lr 0.000001	time 5.5886 (2.9238)	loss 2.2968 (2.1498)	grad_norm 11.8592 (8.7633)	mem 7143MB
+[2025-11-18 18:26:54 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][400/2387]	eta 1:33:21 lr 0.000001	time 3.3542 (2.8190)	loss 2.2055 (2.1471)	grad_norm 9.3591 (8.8234)	mem 7143MB
+[2025-11-18 18:31:27 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][500/2387]	eta 1:28:08 lr 0.000001	time 0.1840 (2.8027)	loss 2.1275 (2.1516)	grad_norm 7.6834 (8.7876)	mem 7143MB
+[2025-11-18 18:36:14 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][600/2387]	eta 1:23:46 lr 0.000001	time 0.1841 (2.8130)	loss 2.0599 (2.1539)	grad_norm 8.0854 (8.7655)	mem 7143MB
+[2025-11-18 18:40:27 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][700/2387]	eta 1:17:58 lr 0.000001	time 2.8403 (2.7735)	loss 2.8047 (2.1602)	grad_norm 11.4798 (8.7595)	mem 7143MB
+[2025-11-18 18:45:12 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][800/2387]	eta 1:13:35 lr 0.000001	time 4.6875 (2.7820)	loss 1.9330 (2.1607)	grad_norm 8.1541 (8.7296)	mem 7143MB
+[2025-11-18 18:49:37 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][900/2387]	eta 1:08:35 lr 0.000001	time 2.0259 (2.7674)	loss 2.0254 (2.1623)	grad_norm 6.8524 (8.7108)	mem 7143MB
+[2025-11-18 18:54:30 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][1000/2387]	eta 1:04:20 lr 0.000001	time 1.0027 (2.7836)	loss 2.1992 (2.1606)	grad_norm 9.7112 (8.6989)	mem 7143MB
+[2025-11-18 18:59:23 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][1100/2387]	eta 0:59:59 lr 0.000001	time 7.8718 (2.7968)	loss 2.3127 (2.1630)	grad_norm 8.7867 (8.6959)	mem 7143MB
+[2025-11-18 19:04:21 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][1200/2387]	eta 0:55:38 lr 0.000001	time 1.8786 (2.8123)	loss 2.2329 (2.1621)	grad_norm 7.4932 (8.6645)	mem 7143MB
+[2025-11-18 19:09:43 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][1300/2387]	eta 0:51:31 lr 0.000001	time 2.9136 (2.8440)	loss 2.2381 (2.1595)	grad_norm 8.2180 (8.6748)	mem 7143MB
+[2025-11-18 19:14:34 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][1400/2387]	eta 0:46:51 lr 0.000001	time 0.1840 (2.8485)	loss 2.2381 (2.1605)	grad_norm 7.1851 (8.6904)	mem 7143MB
+[2025-11-18 19:19:09 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][1500/2387]	eta 0:42:00 lr 0.000001	time 0.1840 (2.8416)	loss 2.2376 (2.1629)	grad_norm 7.5930 (8.7055)	mem 7143MB
+[2025-11-18 19:24:14 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][1600/2387]	eta 0:37:26 lr 0.000001	time 2.2265 (2.8550)	loss 2.2743 (2.1636)	grad_norm 7.5450 (8.7039)	mem 7143MB
+[2025-11-18 19:29:11 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][1700/2387]	eta 0:32:45 lr 0.000001	time 0.1841 (2.8615)	loss 2.1943 (2.1645)	grad_norm 8.3693 (8.6950)	mem 7143MB
+[2025-11-18 19:33:38 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][1800/2387]	eta 0:27:53 lr 0.000001	time 0.1841 (2.8510)	loss 2.2297 (2.1645)	grad_norm 7.3134 (8.6942)	mem 7143MB
+[2025-11-18 19:38:20 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][1900/2387]	eta 0:23:07 lr 0.000001	time 3.6105 (2.8492)	loss 2.0741 (2.1652)	grad_norm 6.5274 (8.6773)	mem 7143MB
+[2025-11-18 19:42:43 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][2000/2387]	eta 0:18:18 lr 0.000001	time 4.7139 (2.8385)	loss 2.0633 (2.1668)	grad_norm 7.3385 (8.6874)	mem 7143MB
+[2025-11-18 19:46:55 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][2100/2387]	eta 0:13:30 lr 0.000001	time 6.8435 (2.8232)	loss 2.3890 (2.1668)	grad_norm 9.5853 (8.6872)	mem 7143MB
+[2025-11-18 19:51:18 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][2200/2387]	eta 0:08:46 lr 0.000001	time 0.8018 (2.8144)	loss 2.1847 (2.1670)	grad_norm 7.5247 (8.6897)	mem 7143MB
+[2025-11-18 19:55:27 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [47/50][2300/2387]	eta 0:04:03 lr 0.000001	time 0.1840 (2.8003)	loss 2.4626 (2.1675)	grad_norm 8.8241 (8.6841)	mem 7143MB
+[2025-11-18 19:58:55 swin_tiny_patch4_window7_224](main.py 248): INFO Train: [47/50]	lr 0.000001	time 4.6875 (2.7868)	loss 2.0989 (2.1672)	grad_norm 10.2498 (8.6766)	mem 7143MB
+[2025-11-18 19:58:55 swin_tiny_patch4_window7_224](main.py 256): INFO EPOCH 47 training takes 1:50:52
+[2025-11-18 19:58:55 swin_tiny_patch4_window7_224](utils.py 68): INFO swin_tiny_patch4_window7_224/default/ckpt_epoch_47.pth saving......
+[2025-11-18 19:58:57 swin_tiny_patch4_window7_224](utils.py 70): INFO swin_tiny_patch4_window7_224/default/ckpt_epoch_47.pth saved !!!
+[2025-11-18 19:59:06 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 8.827 (8.827)	Loss 0.4734 (0.4734)	Acc@1 82.812 (82.812)	Mem 7143MB	Class 0
+[2025-11-18 19:59:06 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.2227 (0.2227)	Acc@1 92.188 (92.188)	Mem 7143MB	Class 1
+[2025-11-18 19:59:06 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.1763 (0.1763)	Acc@1 95.312 (95.312)	Mem 7143MB	Class 2
+[2025-11-18 19:59:06 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.4717 (0.4717)	Acc@1 76.562 (76.562)	Mem 7143MB	Class 3
+[2025-11-18 19:59:06 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.6739 (0.6739)	Acc@1 60.938 (60.938)	Mem 7143MB	Class 4
+[2025-11-18 20:03:11 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 3.603 (2.514)	Loss 0.3534 (0.4155)	Acc@1 87.500 (84.777)	Mem 7143MB	Class 0
+[2025-11-18 20:03:11 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.002 (0.001)	Loss 0.3303 (0.3489)	Acc@1 87.500 (87.020)	Mem 7143MB	Class 1
+[2025-11-18 20:03:11 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.1870 (0.2416)	Acc@1 95.312 (93.239)	Mem 7143MB	Class 2
+[2025-11-18 20:03:11 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.5511 (0.4961)	Acc@1 70.312 (74.706)	Mem 7143MB	Class 3
+[2025-11-18 20:03:11 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.5236 (0.5485)	Acc@1 70.312 (72.231)	Mem 7143MB	Class 4
+[2025-11-18 20:07:36 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 8.585 (2.583)	Loss 0.3120 (0.4246)	Acc@1 90.625 (84.258)	Mem 7143MB	Class 0
+[2025-11-18 20:07:36 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.001)	Loss 0.3821 (0.3452)	Acc@1 87.500 (87.189)	Mem 7143MB	Class 1
+[2025-11-18 20:07:36 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.2737 (0.2437)	Acc@1 92.188 (93.190)	Mem 7143MB	Class 2
+[2025-11-18 20:07:36 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.5223 (0.4962)	Acc@1 73.438 (74.712)	Mem 7143MB	Class 3
+[2025-11-18 20:07:36 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.4875 (0.5476)	Acc@1 79.688 (72.256)	Mem 7143MB	Class 4
+[2025-11-18 20:11:17 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.057 (2.459)	Loss 0.4275 (0.4231)	Acc@1 84.375 (84.302)	Mem 7143MB	Class 0
+[2025-11-18 20:11:17 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.001)	Loss 0.4626 (0.3401)	Acc@1 82.812 (87.500)	Mem 7143MB	Class 1
+[2025-11-18 20:11:17 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.2544 (0.2456)	Acc@1 93.750 (93.039)	Mem 7143MB	Class 2
+[2025-11-18 20:11:17 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.4267 (0.4906)	Acc@1 81.250 (75.114)	Mem 7143MB	Class 3
+[2025-11-18 20:11:17 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.5961 (0.5484)	Acc@1 70.312 (71.885)	Mem 7143MB	Class 4
+[2025-11-18 20:15:18 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.057 (2.444)	Loss 0.4560 (0.4251)	Acc@1 81.250 (84.246)	Mem 7143MB	Class 0
+[2025-11-18 20:15:18 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.001)	Loss 0.3093 (0.3390)	Acc@1 89.062 (87.555)	Mem 7143MB	Class 1
+[2025-11-18 20:15:18 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.2176 (0.2480)	Acc@1 93.750 (92.959)	Mem 7143MB	Class 2
+[2025-11-18 20:15:18 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.3862 (0.4914)	Acc@1 79.688 (75.144)	Mem 7143MB	Class 3
+[2025-11-18 20:15:18 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.4958 (0.5500)	Acc@1 68.750 (71.770)	Mem 7143MB	Class 4
+[2025-11-18 20:19:17 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.056 (2.434)	Loss 0.3769 (0.4227)	Acc@1 87.500 (84.422)	Mem 7143MB	Class 0
+[2025-11-18 20:19:17 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.002 (0.001)	Loss 0.2447 (0.3398)	Acc@1 92.188 (87.494)	Mem 7143MB	Class 1
+[2025-11-18 20:19:17 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.1674 (0.2476)	Acc@1 95.312 (92.992)	Mem 7143MB	Class 2
+[2025-11-18 20:19:17 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.4243 (0.4884)	Acc@1 84.375 (75.458)	Mem 7143MB	Class 3
+[2025-11-18 20:19:17 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.5376 (0.5494)	Acc@1 78.125 (71.856)	Mem 7143MB	Class 4
+[2025-11-18 20:23:40 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 84.379	Acc@5 0.000	Validation AUC 0.60344	Class 0
+[2025-11-18 20:23:40 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 87.685	Acc@5 0.000	Validation AUC 0.73215	Class 1
+[2025-11-18 20:23:40 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 93.135	Acc@5 0.000	Validation AUC 0.63026	Class 2
+[2025-11-18 20:23:40 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 75.695	Acc@5 0.000	Validation AUC 0.76142	Class 3
+[2025-11-18 20:23:40 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 71.894	Acc@5 0.000	Validation AUC 0.78149	Class 4
+[2025-11-18 20:23:40 swin_tiny_patch4_window7_224](main.py 344): INFO Validation MEAN AUC: 0.70175
+[2025-11-18 20:23:40 swin_tiny_patch4_window7_224](main.py 151): INFO Mean Accuracy of the network on the 38206 validation images: 82.56%
+[2025-11-18 20:23:40 swin_tiny_patch4_window7_224](main.py 152): INFO Mean Loss of the network on the 38206 validation images: 0.40806
+[2025-11-18 20:23:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 3.874 (3.874)	Loss 0.4734 (0.4734)	Acc@1 82.812 (82.812)	Mem 7143MB	Class 0
+[2025-11-18 20:23:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.2227 (0.2227)	Acc@1 92.188 (92.188)	Mem 7143MB	Class 1
+[2025-11-18 20:23:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.1763 (0.1763)	Acc@1 95.312 (95.312)	Mem 7143MB	Class 2
+[2025-11-18 20:23:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.4717 (0.4717)	Acc@1 76.562 (76.562)	Mem 7143MB	Class 3
+[2025-11-18 20:23:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.6739 (0.6739)	Acc@1 60.938 (60.938)	Mem 7143MB	Class 4
+[2025-11-18 20:26:35 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 1.548 (1.734)	Loss 0.3534 (0.4155)	Acc@1 87.500 (84.777)	Mem 7143MB	Class 0
+[2025-11-18 20:26:35 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.001)	Loss 0.3303 (0.3489)	Acc@1 87.500 (87.020)	Mem 7143MB	Class 1
+[2025-11-18 20:26:35 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.1870 (0.2416)	Acc@1 95.312 (93.239)	Mem 7143MB	Class 2
+[2025-11-18 20:26:35 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.5511 (0.4961)	Acc@1 70.312 (74.706)	Mem 7143MB	Class 3
+[2025-11-18 20:26:35 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.5236 (0.5485)	Acc@1 70.312 (72.231)	Mem 7143MB	Class 4
+[2025-11-18 20:29:14 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 2.554 (1.661)	Loss 0.3120 (0.4246)	Acc@1 90.625 (84.258)	Mem 7143MB	Class 0
+[2025-11-18 20:29:14 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.002 (0.001)	Loss 0.3821 (0.3452)	Acc@1 87.500 (87.189)	Mem 7143MB	Class 1
+[2025-11-18 20:29:14 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.2737 (0.2437)	Acc@1 92.188 (93.190)	Mem 7143MB	Class 2
+[2025-11-18 20:29:14 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.5223 (0.4962)	Acc@1 73.438 (74.712)	Mem 7143MB	Class 3
+[2025-11-18 20:29:14 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.4875 (0.5476)	Acc@1 79.688 (72.256)	Mem 7143MB	Class 4
+[2025-11-18 20:31:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.057 (1.607)	Loss 0.4275 (0.4231)	Acc@1 84.375 (84.302)	Mem 7143MB	Class 0
+[2025-11-18 20:31:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.001)	Loss 0.4626 (0.3401)	Acc@1 82.812 (87.500)	Mem 7143MB	Class 1
+[2025-11-18 20:31:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.2544 (0.2456)	Acc@1 93.750 (93.039)	Mem 7143MB	Class 2
+[2025-11-18 20:31:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.4267 (0.4906)	Acc@1 81.250 (75.114)	Mem 7143MB	Class 3
+[2025-11-18 20:31:44 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.5961 (0.5484)	Acc@1 70.312 (71.885)	Mem 7143MB	Class 4
+[2025-11-18 20:34:08 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 2.798 (1.565)	Loss 0.4560 (0.4251)	Acc@1 81.250 (84.246)	Mem 7143MB	Class 0
+[2025-11-18 20:34:08 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.002 (0.001)	Loss 0.3093 (0.3390)	Acc@1 89.062 (87.555)	Mem 7143MB	Class 1
+[2025-11-18 20:34:08 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.2176 (0.2480)	Acc@1 93.750 (92.959)	Mem 7143MB	Class 2
+[2025-11-18 20:34:08 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.3862 (0.4914)	Acc@1 79.688 (75.144)	Mem 7143MB	Class 3
+[2025-11-18 20:34:08 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.4958 (0.5500)	Acc@1 68.750 (71.770)	Mem 7143MB	Class 4
+[2025-11-18 20:36:43 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.245 (1.562)	Loss 0.3769 (0.4227)	Acc@1 87.500 (84.422)	Mem 7143MB	Class 0
+[2025-11-18 20:36:43 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.002 (0.001)	Loss 0.2447 (0.3398)	Acc@1 92.188 (87.494)	Mem 7143MB	Class 1
+[2025-11-18 20:36:43 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.1674 (0.2476)	Acc@1 95.312 (92.992)	Mem 7143MB	Class 2
+[2025-11-18 20:36:43 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.4243 (0.4884)	Acc@1 84.375 (75.458)	Mem 7143MB	Class 3
+[2025-11-18 20:36:43 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.5376 (0.5494)	Acc@1 78.125 (71.856)	Mem 7143MB	Class 4
+[2025-11-18 20:38:55 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 84.379	Acc@5 0.000	Test AUC 0.60344	Class 0
+[2025-11-18 20:38:55 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 87.685	Acc@5 0.000	Test AUC 0.73215	Class 1
+[2025-11-18 20:38:55 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 93.135	Acc@5 0.000	Test AUC 0.63026	Class 2
+[2025-11-18 20:38:55 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 75.695	Acc@5 0.000	Test AUC 0.76142	Class 3
+[2025-11-18 20:38:55 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 71.894	Acc@5 0.000	Test AUC 0.78149	Class 4
+[2025-11-18 20:38:55 swin_tiny_patch4_window7_224](main.py 344): INFO Test MEAN AUC: 0.70175
+[2025-11-18 20:38:55 swin_tiny_patch4_window7_224](main.py 154): INFO Mean Accuracy of the network on the 38206 test images: 82.56%
+[2025-11-18 20:38:55 swin_tiny_patch4_window7_224](main.py 155): INFO Mean Loss of the network on the 38206 test images: 0.40806
+[2025-11-18 20:38:55 swin_tiny_patch4_window7_224](main.py 157): INFO Test Max mean accuracy: 82.58%
+[2025-11-18 20:38:59 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][0/2387]	eta 2:39:58 lr 0.000001	time 4.0213 (4.0213)	loss 2.3570 (2.3570)	grad_norm 8.4736 (8.4736)	mem 7143MB
+[2025-11-18 20:42:48 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][100/2387]	eta 1:27:56 lr 0.000001	time 4.6992 (2.3070)	loss 2.0417 (2.1671)	grad_norm 7.7551 (9.0539)	mem 7143MB
+[2025-11-18 20:46:44 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][200/2387]	eta 1:25:02 lr 0.000001	time 4.7418 (2.3333)	loss 2.2431 (2.1738)	grad_norm 8.7298 (8.9300)	mem 7143MB
+[2025-11-18 20:51:01 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][300/2387]	eta 1:23:54 lr 0.000001	time 4.0754 (2.4123)	loss 2.3338 (2.1783)	grad_norm 10.1434 (8.9072)	mem 7143MB
+[2025-11-18 20:54:53 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][400/2387]	eta 1:19:07 lr 0.000001	time 3.9353 (2.3894)	loss 2.3080 (2.1763)	grad_norm 7.3039 (8.9334)	mem 7143MB
+[2025-11-18 20:58:56 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][500/2387]	eta 1:15:21 lr 0.000001	time 4.0180 (2.3963)	loss 2.1040 (2.1745)	grad_norm 9.6749 (8.9134)	mem 7143MB
+[2025-11-18 21:03:33 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][600/2387]	eta 1:13:15 lr 0.000001	time 6.7423 (2.4599)	loss 2.4431 (2.1741)	grad_norm 9.3319 (8.8688)	mem 7143MB
+[2025-11-18 21:07:50 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][700/2387]	eta 1:09:35 lr 0.000001	time 2.3018 (2.4753)	loss 2.2540 (2.1750)	grad_norm 6.8362 (8.8258)	mem 7143MB
+[2025-11-18 21:11:24 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][800/2387]	eta 1:04:22 lr 0.000001	time 2.0496 (2.4338)	loss 2.0743 (2.1752)	grad_norm 8.9405 (8.7941)	mem 7143MB
+[2025-11-18 21:15:45 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][900/2387]	eta 1:00:47 lr 0.000001	time 5.6290 (2.4531)	loss 2.2105 (2.1725)	grad_norm 7.6133 (8.8073)	mem 7143MB
+[2025-11-18 21:19:20 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][1000/2387]	eta 0:55:59 lr 0.000001	time 2.0224 (2.4224)	loss 2.2171 (2.1721)	grad_norm 10.4515 (8.8094)	mem 7143MB
+[2025-11-18 21:22:46 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][1100/2387]	eta 0:51:15 lr 0.000001	time 2.5961 (2.3896)	loss 2.0570 (2.1731)	grad_norm 8.5203 (8.8114)	mem 7143MB
+[2025-11-18 21:27:11 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][1200/2387]	eta 0:47:41 lr 0.000001	time 9.4949 (2.4109)	loss 2.3159 (2.1702)	grad_norm 8.7039 (8.8007)	mem 7143MB
+[2025-11-18 21:30:56 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][1300/2387]	eta 0:43:27 lr 0.000001	time 0.1840 (2.3987)	loss 2.1549 (2.1690)	grad_norm 12.8620 (8.8258)	mem 7143MB
+[2025-11-18 21:34:29 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][1400/2387]	eta 0:39:09 lr 0.000001	time 0.1840 (2.3799)	loss 2.2760 (2.1679)	grad_norm 11.2031 (8.8120)	mem 7143MB
+[2025-11-18 21:38:13 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][1500/2387]	eta 0:35:02 lr 0.000001	time 2.3734 (2.3701)	loss 2.0882 (2.1662)	grad_norm 5.5688 (8.8262)	mem 7143MB
+[2025-11-18 21:42:20 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][1600/2387]	eta 0:31:10 lr 0.000001	time 0.1840 (2.3764)	loss 2.3055 (2.1664)	grad_norm 8.6611 (8.8501)	mem 7143MB
+[2025-11-18 21:45:56 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][1700/2387]	eta 0:27:04 lr 0.000001	time 1.8512 (2.3642)	loss 1.9349 (2.1662)	grad_norm 8.0744 (8.8615)	mem 7143MB
+[2025-11-18 21:49:27 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][1800/2387]	eta 0:22:59 lr 0.000001	time 3.0377 (2.3495)	loss 2.2458 (2.1663)	grad_norm 9.2956 (8.8873)	mem 7143MB
+[2025-11-18 21:53:14 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][1900/2387]	eta 0:19:02 lr 0.000001	time 0.1840 (2.3458)	loss 2.0526 (2.1658)	grad_norm 7.7736 (8.9032)	mem 7143MB
+[2025-11-18 21:56:36 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][2000/2387]	eta 0:15:01 lr 0.000001	time 3.4318 (2.3294)	loss 2.0900 (2.1668)	grad_norm 9.4847 (8.9011)	mem 7143MB
+[2025-11-18 22:00:33 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][2100/2387]	eta 0:11:09 lr 0.000001	time 4.1062 (2.3311)	loss 2.1223 (2.1676)	grad_norm 6.4152 (8.8945)	mem 7143MB
+[2025-11-18 22:04:16 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][2200/2387]	eta 0:07:15 lr 0.000001	time 0.5058 (2.3264)	loss 2.2403 (2.1670)	grad_norm 9.1749 (8.8961)	mem 7143MB
+[2025-11-18 22:07:56 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [48/50][2300/2387]	eta 0:03:21 lr 0.000001	time 4.1332 (2.3213)	loss 2.0683 (2.1668)	grad_norm 7.9323 (8.8952)	mem 7143MB
+[2025-11-18 22:11:11 swin_tiny_patch4_window7_224](main.py 248): INFO Train: [48/50]	lr 0.000001	time 4.7459 (2.3193)	loss 2.3135 (2.1670)	grad_norm 10.8238 (8.8985)	mem 7143MB
+[2025-11-18 22:11:11 swin_tiny_patch4_window7_224](main.py 256): INFO EPOCH 48 training takes 1:32:16
+[2025-11-18 22:11:11 swin_tiny_patch4_window7_224](utils.py 68): INFO swin_tiny_patch4_window7_224/default/ckpt_epoch_48.pth saving......
+[2025-11-18 22:11:13 swin_tiny_patch4_window7_224](utils.py 70): INFO swin_tiny_patch4_window7_224/default/ckpt_epoch_48.pth saved !!!
+[2025-11-18 22:11:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 3.686 (3.686)	Loss 0.4730 (0.4730)	Acc@1 82.812 (82.812)	Mem 7143MB	Class 0
+[2025-11-18 22:11:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.2276 (0.2276)	Acc@1 92.188 (92.188)	Mem 7143MB	Class 1
+[2025-11-18 22:11:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.1752 (0.1752)	Acc@1 95.312 (95.312)	Mem 7143MB	Class 2
+[2025-11-18 22:11:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.4789 (0.4789)	Acc@1 76.562 (76.562)	Mem 7143MB	Class 3
+[2025-11-18 22:11:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.6910 (0.6910)	Acc@1 59.375 (59.375)	Mem 7143MB	Class 4
+[2025-11-18 22:15:00 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 3.983 (2.246)	Loss 0.3545 (0.4162)	Acc@1 87.500 (84.777)	Mem 7143MB	Class 0
+[2025-11-18 22:15:00 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.002 (0.001)	Loss 0.3269 (0.3487)	Acc@1 87.500 (87.020)	Mem 7143MB	Class 1
+[2025-11-18 22:15:00 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.1849 (0.2418)	Acc@1 95.312 (93.239)	Mem 7143MB	Class 2
+[2025-11-18 22:15:00 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.5529 (0.4964)	Acc@1 73.438 (74.985)	Mem 7143MB	Class 3
+[2025-11-18 22:15:00 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.5306 (0.5504)	Acc@1 70.312 (71.597)	Mem 7143MB	Class 4
+[2025-11-18 22:18:23 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 3.761 (2.141)	Loss 0.3132 (0.4251)	Acc@1 90.625 (84.258)	Mem 7143MB	Class 0
+[2025-11-18 22:18:23 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.001)	Loss 0.3873 (0.3451)	Acc@1 87.500 (87.189)	Mem 7143MB	Class 1
+[2025-11-18 22:18:23 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.2742 (0.2440)	Acc@1 92.188 (93.190)	Mem 7143MB	Class 2
+[2025-11-18 22:18:23 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.5176 (0.4964)	Acc@1 76.562 (74.790)	Mem 7143MB	Class 3
+[2025-11-18 22:18:23 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.4804 (0.5495)	Acc@1 81.250 (71.774)	Mem 7143MB	Class 4
+[2025-11-18 22:21:35 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 3.241 (2.067)	Loss 0.4256 (0.4237)	Acc@1 84.375 (84.302)	Mem 7143MB	Class 0
+[2025-11-18 22:21:35 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.002 (0.001)	Loss 0.4605 (0.3404)	Acc@1 82.812 (87.500)	Mem 7143MB	Class 1
+[2025-11-18 22:21:35 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.2544 (0.2460)	Acc@1 93.750 (93.039)	Mem 7143MB	Class 2
+[2025-11-18 22:21:35 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.4289 (0.4910)	Acc@1 82.812 (75.052)	Mem 7143MB	Class 3
+[2025-11-18 22:21:35 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.5856 (0.5505)	Acc@1 71.875 (71.366)	Mem 7143MB	Class 4
+[2025-11-18 22:24:53 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.057 (2.045)	Loss 0.4549 (0.4257)	Acc@1 81.250 (84.246)	Mem 7143MB	Class 0
+[2025-11-18 22:24:53 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.001)	Loss 0.3114 (0.3393)	Acc@1 89.062 (87.555)	Mem 7143MB	Class 1
+[2025-11-18 22:24:53 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.2150 (0.2484)	Acc@1 93.750 (92.959)	Mem 7143MB	Class 2
+[2025-11-18 22:24:53 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.3833 (0.4917)	Acc@1 78.125 (75.090)	Mem 7143MB	Class 3
+[2025-11-18 22:24:53 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.5018 (0.5518)	Acc@1 73.438 (71.372)	Mem 7143MB	Class 4
+[2025-11-18 22:28:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.114 (2.042)	Loss 0.3777 (0.4234)	Acc@1 87.500 (84.422)	Mem 7143MB	Class 0
+[2025-11-18 22:28:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.002 (0.001)	Loss 0.2439 (0.3400)	Acc@1 92.188 (87.494)	Mem 7143MB	Class 1
+[2025-11-18 22:28:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.1662 (0.2480)	Acc@1 95.312 (92.992)	Mem 7143MB	Class 2
+[2025-11-18 22:28:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.4256 (0.4886)	Acc@1 84.375 (75.377)	Mem 7143MB	Class 3
+[2025-11-18 22:28:16 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.5532 (0.5510)	Acc@1 75.000 (71.516)	Mem 7143MB	Class 4
+[2025-11-18 22:31:46 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 84.379	Acc@5 0.000	Validation AUC 0.60160	Class 0
+[2025-11-18 22:31:46 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 87.685	Acc@5 0.000	Validation AUC 0.73191	Class 1
+[2025-11-18 22:31:46 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 93.135	Acc@5 0.000	Validation AUC 0.62983	Class 2
+[2025-11-18 22:31:46 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 75.561	Acc@5 0.000	Validation AUC 0.76162	Class 3
+[2025-11-18 22:31:46 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 71.614	Acc@5 0.000	Validation AUC 0.78121	Class 4
+[2025-11-18 22:31:46 swin_tiny_patch4_window7_224](main.py 344): INFO Validation MEAN AUC: 0.70124
+[2025-11-18 22:31:46 swin_tiny_patch4_window7_224](main.py 151): INFO Mean Accuracy of the network on the 38206 validation images: 82.48%
+[2025-11-18 22:31:46 swin_tiny_patch4_window7_224](main.py 152): INFO Mean Loss of the network on the 38206 validation images: 0.40871
+[2025-11-18 22:31:49 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 2.964 (2.964)	Loss 0.4730 (0.4730)	Acc@1 82.812 (82.812)	Mem 7143MB	Class 0
+[2025-11-18 22:31:49 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.2276 (0.2276)	Acc@1 92.188 (92.188)	Mem 7143MB	Class 1
+[2025-11-18 22:31:49 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.1752 (0.1752)	Acc@1 95.312 (95.312)	Mem 7143MB	Class 2
+[2025-11-18 22:31:49 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.4789 (0.4789)	Acc@1 76.562 (76.562)	Mem 7143MB	Class 3
+[2025-11-18 22:31:49 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.6910 (0.6910)	Acc@1 59.375 (59.375)	Mem 7143MB	Class 4
+[2025-11-18 22:34:28 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 2.348 (1.599)	Loss 0.3545 (0.4162)	Acc@1 87.500 (84.777)	Mem 7143MB	Class 0
+[2025-11-18 22:34:28 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.001)	Loss 0.3269 (0.3487)	Acc@1 87.500 (87.020)	Mem 7143MB	Class 1
+[2025-11-18 22:34:28 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.1849 (0.2418)	Acc@1 95.312 (93.239)	Mem 7143MB	Class 2
+[2025-11-18 22:34:28 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.5529 (0.4964)	Acc@1 73.438 (74.985)	Mem 7143MB	Class 3
+[2025-11-18 22:34:28 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.5306 (0.5504)	Acc@1 70.312 (71.597)	Mem 7143MB	Class 4
+[2025-11-18 22:36:54 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 1.950 (1.531)	Loss 0.3132 (0.4251)	Acc@1 90.625 (84.258)	Mem 7143MB	Class 0
+[2025-11-18 22:36:54 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.001)	Loss 0.3873 (0.3451)	Acc@1 87.500 (87.189)	Mem 7143MB	Class 1
+[2025-11-18 22:36:54 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.2742 (0.2440)	Acc@1 92.188 (93.190)	Mem 7143MB	Class 2
+[2025-11-18 22:36:54 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.5176 (0.4964)	Acc@1 76.562 (74.790)	Mem 7143MB	Class 3
+[2025-11-18 22:36:54 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.4804 (0.5495)	Acc@1 81.250 (71.774)	Mem 7143MB	Class 4
+[2025-11-18 22:39:19 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 1.301 (1.502)	Loss 0.4256 (0.4237)	Acc@1 84.375 (84.302)	Mem 7143MB	Class 0
+[2025-11-18 22:39:19 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.001)	Loss 0.4605 (0.3404)	Acc@1 82.812 (87.500)	Mem 7143MB	Class 1
+[2025-11-18 22:39:19 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.2544 (0.2460)	Acc@1 93.750 (93.039)	Mem 7143MB	Class 2
+[2025-11-18 22:39:19 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.4289 (0.4910)	Acc@1 82.812 (75.052)	Mem 7143MB	Class 3
+[2025-11-18 22:39:19 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.5856 (0.5505)	Acc@1 71.875 (71.366)	Mem 7143MB	Class 4
+[2025-11-18 22:41:25 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.057 (1.442)	Loss 0.4549 (0.4257)	Acc@1 81.250 (84.246)	Mem 7143MB	Class 0
+[2025-11-18 22:41:25 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.002 (0.001)	Loss 0.3114 (0.3393)	Acc@1 89.062 (87.555)	Mem 7143MB	Class 1
+[2025-11-18 22:41:25 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.2150 (0.2484)	Acc@1 93.750 (92.959)	Mem 7143MB	Class 2
+[2025-11-18 22:41:25 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.3833 (0.4917)	Acc@1 78.125 (75.090)	Mem 7143MB	Class 3
+[2025-11-18 22:41:25 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.5018 (0.5518)	Acc@1 73.438 (71.372)	Mem 7143MB	Class 4
+[2025-11-18 22:43:31 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 2.217 (1.405)	Loss 0.3777 (0.4234)	Acc@1 87.500 (84.422)	Mem 7143MB	Class 0
+[2025-11-18 22:43:31 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.001)	Loss 0.2439 (0.3400)	Acc@1 92.188 (87.494)	Mem 7143MB	Class 1
+[2025-11-18 22:43:31 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.1662 (0.2480)	Acc@1 95.312 (92.992)	Mem 7143MB	Class 2
+[2025-11-18 22:43:31 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.4256 (0.4886)	Acc@1 84.375 (75.377)	Mem 7143MB	Class 3
+[2025-11-18 22:43:31 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.5532 (0.5510)	Acc@1 75.000 (71.516)	Mem 7143MB	Class 4
+[2025-11-18 22:45:23 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 84.379	Acc@5 0.000	Test AUC 0.60160	Class 0
+[2025-11-18 22:45:23 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 87.685	Acc@5 0.000	Test AUC 0.73191	Class 1
+[2025-11-18 22:45:23 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 93.135	Acc@5 0.000	Test AUC 0.62983	Class 2
+[2025-11-18 22:45:23 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 75.561	Acc@5 0.000	Test AUC 0.76162	Class 3
+[2025-11-18 22:45:23 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 71.614	Acc@5 0.000	Test AUC 0.78121	Class 4
+[2025-11-18 22:45:23 swin_tiny_patch4_window7_224](main.py 344): INFO Test MEAN AUC: 0.70124
+[2025-11-18 22:45:23 swin_tiny_patch4_window7_224](main.py 154): INFO Mean Accuracy of the network on the 38206 test images: 82.48%
+[2025-11-18 22:45:23 swin_tiny_patch4_window7_224](main.py 155): INFO Mean Loss of the network on the 38206 test images: 0.40871
+[2025-11-18 22:45:23 swin_tiny_patch4_window7_224](main.py 157): INFO Test Max mean accuracy: 82.58%
+[2025-11-18 22:45:27 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][0/2387]	eta 2:49:03 lr 0.000001	time 4.2496 (4.2496)	loss 2.0495 (2.0495)	grad_norm 7.2829 (7.2829)	mem 7143MB
+[2025-11-18 22:48:51 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][100/2387]	eta 1:18:16 lr 0.000001	time 4.2706 (2.0537)	loss 2.2039 (2.1724)	grad_norm 13.0099 (8.6718)	mem 7143MB
+[2025-11-18 22:52:37 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][200/2387]	eta 1:18:36 lr 0.000001	time 3.7490 (2.1567)	loss 2.3375 (2.1709)	grad_norm 8.1616 (8.7990)	mem 7143MB
+[2025-11-18 22:55:51 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][300/2387]	eta 1:12:32 lr 0.000001	time 0.6234 (2.0853)	loss 2.2198 (2.1646)	grad_norm 7.9096 (8.7816)	mem 7143MB
+[2025-11-18 22:59:01 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][400/2387]	eta 1:07:34 lr 0.000001	time 3.6662 (2.0405)	loss 2.4957 (2.1622)	grad_norm 8.8338 (8.7827)	mem 7143MB
+[2025-11-18 23:02:23 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][500/2387]	eta 1:04:01 lr 0.000001	time 3.7428 (2.0360)	loss 2.0383 (2.1673)	grad_norm 10.2850 (8.7393)	mem 7143MB
+[2025-11-18 23:05:43 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][600/2387]	eta 1:00:27 lr 0.000001	time 5.0418 (2.0300)	loss 2.0312 (2.1679)	grad_norm 9.0694 (8.8131)	mem 7143MB
+[2025-11-18 23:08:54 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][700/2387]	eta 0:56:35 lr 0.000001	time 3.0217 (2.0128)	loss 2.1143 (2.1695)	grad_norm 10.3844 (8.8145)	mem 7143MB
+[2025-11-18 23:12:08 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][800/2387]	eta 0:52:59 lr 0.000001	time 5.4214 (2.0034)	loss 2.0646 (2.1691)	grad_norm 9.6569 (8.8018)	mem 7143MB
+[2025-11-18 23:15:41 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][900/2387]	eta 0:49:59 lr 0.000001	time 0.5652 (2.0170)	loss 2.0000 (2.1721)	grad_norm 7.4479 (8.8122)	mem 7143MB
+[2025-11-18 23:18:50 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][1000/2387]	eta 0:46:20 lr 0.000001	time 0.1841 (2.0050)	loss 2.6117 (2.1710)	grad_norm 9.5129 (8.8368)	mem 7143MB
+[2025-11-18 23:21:54 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][1100/2387]	eta 0:42:41 lr 0.000001	time 3.1910 (1.9901)	loss 1.9696 (2.1715)	grad_norm 9.8326 (8.8513)	mem 7143MB
+[2025-11-18 23:25:12 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][1200/2387]	eta 0:39:20 lr 0.000001	time 0.1840 (1.9888)	loss 1.9507 (2.1701)	grad_norm 5.4537 (8.8628)	mem 7143MB
+[2025-11-18 23:28:32 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][1300/2387]	eta 0:36:03 lr 0.000001	time 0.1840 (1.9901)	loss 1.9294 (2.1696)	grad_norm 6.6149 (8.8702)	mem 7143MB
+[2025-11-18 23:31:20 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][1400/2387]	eta 0:32:22 lr 0.000001	time 0.1840 (1.9677)	loss 2.4872 (2.1705)	grad_norm 10.6005 (8.8925)	mem 7143MB
+[2025-11-18 23:34:15 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][1500/2387]	eta 0:28:52 lr 0.000001	time 4.6307 (1.9535)	loss 2.3195 (2.1706)	grad_norm 7.8910 (8.8979)	mem 7143MB
+[2025-11-18 23:37:21 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][1600/2387]	eta 0:25:32 lr 0.000001	time 3.1217 (1.9474)	loss 2.1431 (2.1700)	grad_norm 10.9214 (8.9049)	mem 7143MB
+[2025-11-18 23:40:35 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][1700/2387]	eta 0:22:17 lr 0.000001	time 0.6923 (1.9471)	loss 2.0033 (2.1699)	grad_norm 8.6767 (8.9308)	mem 7143MB
+[2025-11-18 23:43:32 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][1800/2387]	eta 0:18:56 lr 0.000001	time 1.1622 (1.9369)	loss 2.1705 (2.1693)	grad_norm 8.7697 (8.9245)	mem 7143MB
+[2025-11-18 23:46:40 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][1900/2387]	eta 0:15:41 lr 0.000001	time 0.1841 (1.9341)	loss 2.1589 (2.1697)	grad_norm 8.6582 (8.9421)	mem 7143MB
+[2025-11-18 23:49:42 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][2000/2387]	eta 0:12:26 lr 0.000001	time 0.9919 (1.9285)	loss 1.9265 (2.1685)	grad_norm 8.3672 (8.9527)	mem 7143MB
+[2025-11-18 23:53:13 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][2100/2387]	eta 0:09:15 lr 0.000001	time 0.1841 (1.9370)	loss 2.1729 (2.1667)	grad_norm 8.8230 (8.9723)	mem 7143MB
+[2025-11-18 23:56:05 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][2200/2387]	eta 0:06:00 lr 0.000001	time 0.1841 (1.9270)	loss 2.1056 (2.1656)	grad_norm 8.4061 (8.9940)	mem 7143MB
+[2025-11-18 23:59:10 swin_tiny_patch4_window7_224](main.py 239): INFO Train: [49/50][2300/2387]	eta 0:02:47 lr 0.000001	time 0.1840 (1.9240)	loss 2.3384 (2.1658)	grad_norm 7.6826 (8.9959)	mem 7143MB
+[2025-11-19 00:01:46 swin_tiny_patch4_window7_224](main.py 248): INFO Train: [49/50]	lr 0.000001	time 0.5470 (1.9197)	loss 1.9680 (2.1658)	grad_norm 8.0927 (9.0030)	mem 7143MB
+[2025-11-19 00:01:46 swin_tiny_patch4_window7_224](main.py 256): INFO EPOCH 49 training takes 1:16:22
+[2025-11-19 00:01:46 swin_tiny_patch4_window7_224](utils.py 68): INFO swin_tiny_patch4_window7_224/default/ckpt_epoch_49.pth saving......
+[2025-11-19 00:01:47 swin_tiny_patch4_window7_224](utils.py 70): INFO swin_tiny_patch4_window7_224/default/ckpt_epoch_49.pth saved !!!
+[2025-11-19 00:01:50 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 3.427 (3.427)	Loss 0.4758 (0.4758)	Acc@1 82.812 (82.812)	Mem 7143MB	Class 0
+[2025-11-19 00:01:50 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.2178 (0.2178)	Acc@1 92.188 (92.188)	Mem 7143MB	Class 1
+[2025-11-19 00:01:50 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.1774 (0.1774)	Acc@1 95.312 (95.312)	Mem 7143MB	Class 2
+[2025-11-19 00:01:50 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.4700 (0.4700)	Acc@1 76.562 (76.562)	Mem 7143MB	Class 3
+[2025-11-19 00:01:50 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [0/597]	Time 0.001 (0.001)	Loss 0.6755 (0.6755)	Acc@1 59.375 (59.375)	Mem 7143MB	Class 4
+[2025-11-19 00:04:50 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.056 (1.811)	Loss 0.3522 (0.4152)	Acc@1 87.500 (84.777)	Mem 7143MB	Class 0
+[2025-11-19 00:04:50 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.001)	Loss 0.3297 (0.3476)	Acc@1 87.500 (87.020)	Mem 7143MB	Class 1
+[2025-11-19 00:04:50 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.1875 (0.2417)	Acc@1 95.312 (93.239)	Mem 7143MB	Class 2
+[2025-11-19 00:04:50 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.5501 (0.4956)	Acc@1 70.312 (74.814)	Mem 7143MB	Class 3
+[2025-11-19 00:04:50 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [100/597]	Time 0.001 (0.000)	Loss 0.5219 (0.5470)	Acc@1 70.312 (72.061)	Mem 7143MB	Class 4
+[2025-11-19 00:07:57 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 2.939 (1.839)	Loss 0.3123 (0.4244)	Acc@1 90.625 (84.258)	Mem 7143MB	Class 0
+[2025-11-19 00:07:57 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.001)	Loss 0.3838 (0.3438)	Acc@1 87.500 (87.189)	Mem 7143MB	Class 1
+[2025-11-19 00:07:57 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.2746 (0.2438)	Acc@1 92.188 (93.190)	Mem 7143MB	Class 2
+[2025-11-19 00:07:57 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.5214 (0.4957)	Acc@1 73.438 (74.992)	Mem 7143MB	Class 3
+[2025-11-19 00:07:57 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [200/597]	Time 0.001 (0.000)	Loss 0.4828 (0.5458)	Acc@1 82.812 (72.225)	Mem 7143MB	Class 4
+[2025-11-19 00:10:47 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 3.095 (1.794)	Loss 0.4264 (0.4229)	Acc@1 84.375 (84.302)	Mem 7143MB	Class 0
+[2025-11-19 00:10:47 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.001)	Loss 0.4660 (0.3387)	Acc@1 82.812 (87.500)	Mem 7143MB	Class 1
+[2025-11-19 00:10:47 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.2574 (0.2457)	Acc@1 93.750 (93.039)	Mem 7143MB	Class 2
+[2025-11-19 00:10:47 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.4210 (0.4900)	Acc@1 81.250 (75.327)	Mem 7143MB	Class 3
+[2025-11-19 00:10:47 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [300/597]	Time 0.001 (0.000)	Loss 0.5877 (0.5466)	Acc@1 68.750 (71.875)	Mem 7143MB	Class 4
+[2025-11-19 00:14:03 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 4.442 (1.833)	Loss 0.4559 (0.4249)	Acc@1 81.250 (84.246)	Mem 7143MB	Class 0
+[2025-11-19 00:14:03 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.002 (0.001)	Loss 0.3081 (0.3375)	Acc@1 89.062 (87.555)	Mem 7143MB	Class 1
+[2025-11-19 00:14:03 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.2167 (0.2481)	Acc@1 93.750 (92.959)	Mem 7143MB	Class 2
+[2025-11-19 00:14:03 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.3820 (0.4910)	Acc@1 81.250 (75.312)	Mem 7143MB	Class 3
+[2025-11-19 00:14:03 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [400/597]	Time 0.001 (0.000)	Loss 0.4944 (0.5482)	Acc@1 73.438 (71.778)	Mem 7143MB	Class 4
+[2025-11-19 00:16:55 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 2.857 (1.811)	Loss 0.3758 (0.4225)	Acc@1 87.500 (84.422)	Mem 7143MB	Class 0
+[2025-11-19 00:16:55 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.002 (0.001)	Loss 0.2406 (0.3385)	Acc@1 92.188 (87.494)	Mem 7143MB	Class 1
+[2025-11-19 00:16:55 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.1682 (0.2477)	Acc@1 95.312 (92.992)	Mem 7143MB	Class 2
+[2025-11-19 00:16:55 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.4218 (0.4880)	Acc@1 82.812 (75.614)	Mem 7143MB	Class 3
+[2025-11-19 00:16:55 swin_tiny_patch4_window7_224](main.py 319): INFO Validation: [500/597]	Time 0.001 (0.000)	Loss 0.5344 (0.5475)	Acc@1 78.125 (71.944)	Mem 7143MB	Class 4
+[2025-11-19 00:19:37 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 84.379	Acc@5 0.000	Validation AUC 0.60431	Class 0
+[2025-11-19 00:19:37 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 87.685	Acc@5 0.000	Validation AUC 0.73594	Class 1
+[2025-11-19 00:19:37 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 93.135	Acc@5 0.000	Validation AUC 0.62942	Class 2
+[2025-11-19 00:19:37 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 75.836	Acc@5 0.000	Validation AUC 0.76201	Class 3
+[2025-11-19 00:19:37 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 72.044	Acc@5 0.000	Validation AUC 0.78348	Class 4
+[2025-11-19 00:19:37 swin_tiny_patch4_window7_224](main.py 344): INFO Validation MEAN AUC: 0.70303
+[2025-11-19 00:19:37 swin_tiny_patch4_window7_224](main.py 151): INFO Mean Accuracy of the network on the 38206 validation images: 82.62%
+[2025-11-19 00:19:37 swin_tiny_patch4_window7_224](main.py 152): INFO Mean Loss of the network on the 38206 validation images: 0.40728
+[2025-11-19 00:19:40 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 2.754 (2.754)	Loss 0.4758 (0.4758)	Acc@1 82.812 (82.812)	Mem 7143MB	Class 0
+[2025-11-19 00:19:40 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.2178 (0.2178)	Acc@1 92.188 (92.188)	Mem 7143MB	Class 1
+[2025-11-19 00:19:40 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.1774 (0.1774)	Acc@1 95.312 (95.312)	Mem 7143MB	Class 2
+[2025-11-19 00:19:40 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.4700 (0.4700)	Acc@1 76.562 (76.562)	Mem 7143MB	Class 3
+[2025-11-19 00:19:40 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [0/597]	Time 0.001 (0.001)	Loss 0.6755 (0.6755)	Acc@1 59.375 (59.375)	Mem 7143MB	Class 4
+[2025-11-19 00:21:23 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 1.331 (1.050)	Loss 0.3522 (0.4152)	Acc@1 87.500 (84.777)	Mem 7143MB	Class 0
+[2025-11-19 00:21:23 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.001)	Loss 0.3297 (0.3476)	Acc@1 87.500 (87.020)	Mem 7143MB	Class 1
+[2025-11-19 00:21:23 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.1875 (0.2417)	Acc@1 95.312 (93.239)	Mem 7143MB	Class 2
+[2025-11-19 00:21:23 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.5501 (0.4956)	Acc@1 70.312 (74.814)	Mem 7143MB	Class 3
+[2025-11-19 00:21:23 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [100/597]	Time 0.001 (0.000)	Loss 0.5219 (0.5470)	Acc@1 70.312 (72.061)	Mem 7143MB	Class 4
+[2025-11-19 00:23:09 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.057 (1.054)	Loss 0.3123 (0.4244)	Acc@1 90.625 (84.258)	Mem 7143MB	Class 0
+[2025-11-19 00:23:09 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.001)	Loss 0.3838 (0.3438)	Acc@1 87.500 (87.189)	Mem 7143MB	Class 1
+[2025-11-19 00:23:09 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.2746 (0.2438)	Acc@1 92.188 (93.190)	Mem 7143MB	Class 2
+[2025-11-19 00:23:09 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.5214 (0.4957)	Acc@1 73.438 (74.992)	Mem 7143MB	Class 3
+[2025-11-19 00:23:09 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [200/597]	Time 0.001 (0.000)	Loss 0.4828 (0.5458)	Acc@1 82.812 (72.225)	Mem 7143MB	Class 4
+[2025-11-19 00:25:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 7.705 (1.074)	Loss 0.4264 (0.4229)	Acc@1 84.375 (84.302)	Mem 7143MB	Class 0
+[2025-11-19 00:25:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.001)	Loss 0.4660 (0.3387)	Acc@1 82.812 (87.500)	Mem 7143MB	Class 1
+[2025-11-19 00:25:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.2574 (0.2457)	Acc@1 93.750 (93.039)	Mem 7143MB	Class 2
+[2025-11-19 00:25:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.4210 (0.4900)	Acc@1 81.250 (75.327)	Mem 7143MB	Class 3
+[2025-11-19 00:25:01 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [300/597]	Time 0.001 (0.000)	Loss 0.5877 (0.5466)	Acc@1 68.750 (71.875)	Mem 7143MB	Class 4
+[2025-11-19 00:26:54 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 1.677 (1.087)	Loss 0.4559 (0.4249)	Acc@1 81.250 (84.246)	Mem 7143MB	Class 0
+[2025-11-19 00:26:54 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.001)	Loss 0.3081 (0.3375)	Acc@1 89.062 (87.555)	Mem 7143MB	Class 1
+[2025-11-19 00:26:54 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.2167 (0.2481)	Acc@1 93.750 (92.959)	Mem 7143MB	Class 2
+[2025-11-19 00:26:54 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.3820 (0.4910)	Acc@1 81.250 (75.312)	Mem 7143MB	Class 3
+[2025-11-19 00:26:54 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [400/597]	Time 0.001 (0.000)	Loss 0.4944 (0.5482)	Acc@1 73.438 (71.778)	Mem 7143MB	Class 4
+[2025-11-19 00:28:18 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 1.231 (1.038)	Loss 0.3758 (0.4225)	Acc@1 87.500 (84.422)	Mem 7143MB	Class 0
+[2025-11-19 00:28:18 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.002 (0.001)	Loss 0.2406 (0.3385)	Acc@1 92.188 (87.494)	Mem 7143MB	Class 1
+[2025-11-19 00:28:18 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.1682 (0.2477)	Acc@1 95.312 (92.992)	Mem 7143MB	Class 2
+[2025-11-19 00:28:18 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.4218 (0.4880)	Acc@1 82.812 (75.614)	Mem 7143MB	Class 3
+[2025-11-19 00:28:18 swin_tiny_patch4_window7_224](main.py 319): INFO Test: [500/597]	Time 0.001 (0.000)	Loss 0.5344 (0.5475)	Acc@1 78.125 (71.944)	Mem 7143MB	Class 4
+[2025-11-19 00:29:28 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 84.379	Acc@5 0.000	Test AUC 0.60431	Class 0
+[2025-11-19 00:29:28 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 87.685	Acc@5 0.000	Test AUC 0.73594	Class 1
+[2025-11-19 00:29:28 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 93.135	Acc@5 0.000	Test AUC 0.62942	Class 2
+[2025-11-19 00:29:28 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 75.836	Acc@5 0.000	Test AUC 0.76201	Class 3
+[2025-11-19 00:29:28 swin_tiny_patch4_window7_224](main.py 333): INFO  * Acc@1 72.044	Acc@5 0.000	Test AUC 0.78348	Class 4
+[2025-11-19 00:29:28 swin_tiny_patch4_window7_224](main.py 344): INFO Test MEAN AUC: 0.70303
+[2025-11-19 00:29:28 swin_tiny_patch4_window7_224](main.py 154): INFO Mean Accuracy of the network on the 38206 test images: 82.62%
+[2025-11-19 00:29:28 swin_tiny_patch4_window7_224](main.py 155): INFO Mean Loss of the network on the 38206 test images: 0.40728
+[2025-11-19 00:29:28 swin_tiny_patch4_window7_224](main.py 157): INFO Test Max mean accuracy: 82.62%
+[2025-11-19 00:29:28 swin_tiny_patch4_window7_224](main.py 161): INFO Training time 8:55:58
+[rank0]:[W1119 00:29:28.378473945 ProcessGroupNCCL.cpp:1538] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+Job finished.

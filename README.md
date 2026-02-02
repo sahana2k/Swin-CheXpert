@@ -1,60 +1,37 @@
-# Multi-Label Chest X-Ray Classification using Swin Transformer
+# SwinCheX
 
-This repository contains the PyTorch implementation for **classifying 5 common lung pathologies** (Atelectasis, Cardiomegaly, Consolidation, Edema, Pleural Effusion) using a **Swin Transformer (Tiny)** backbone.
+This repo is the official implementation of ["SwinCheX: Multi-label classification on chest X-ray images with transformer"](). (Link will be added soon)
 
-The project establishes a robust baseline for medical image analysis as part of a larger initiative to build a "Foundation Model" for heterogeneous medical data.
 
-## 📊 Project Overview
+## Training on NIH (ChestX-ray14) dataset
 
-* **Task:** Multi-Label Binary Classification (5 Classes).
-* **Dataset:** [CheXpert](https://stanfordmlgroup.github.io/competitions/chexpert/) (Stanford ML Group).
-* **Model:** Swin Transformer (`swin_tiny_patch4_window7_224`) pre-trained on ImageNet-1K.
-* **Innovation:** Implementation of a custom **5-Head Classification Layer** to handle multi-label dependencies effectively.
-* **Performance:** Achieved **0.7019 Mean AUC** and **82.58% Mean Accuracy** on the validation set.
+- You can find initial setup and pretrain models in [get_started.md](get_started.md).
+We used ImageNet-22K pre-trained model Swin-L with 224x224 resolution for our training.
 
----
+- If you had problems installing `Apex`, you can install it using conda-forge:
+  ```
+  conda install -c conda-forge nvidia-apex
+  ```
 
-## 🏗️ Architecture
+  Additionally, install `numpy`, `pillow`, `pandas`, `scikit-learn` and `scipy` packages with `pip` or `conda`:
+  ```
+  pip install [package-name]
+  ```
 
-The model utilizes a **Hierarchical Vision Transformer (Swin Transformer)** as the feature extractor. Unlike standard ViTs, Swin computes self-attention within shifted local windows, making it highly efficient for high-resolution medical images where local texture details (like nodules) and global context (like heart size) are both critical.
+- Download NIH (ChestX-ray14) dataset from [Kaggle](https://www.kaggle.com/nih-chest-xrays/data).
+Merge images from different folders into one folder. Optionally, you can have different folders for train, validation, and test data.
 
-### Key Modifications
-1.  **Backbone:** `Swin-Tiny` (28M parameters) for computational efficiency.
-2.  **Classification Head:** Replaced the standard ImageNet head with **5 parallel linear heads**.
-    * *Input:* 768-dimensional feature vector from the Swin encoder.
-    * *Output:* $5 \times 2$ logits (Binary Positive/Negative prediction for each disease).
-3.  **Loss Function:** `BCEWithLogitsLoss` adapted for multi-head output to handle class imbalance and label uncertainty.
+- For training the model on one gpu run:
+  ```
+  python -m torch.distributed.launch --nproc_per_node 1 --master_port 12345 main.py \
+  --cfg configs/swin_large_patch4_window7_224.yaml --resume path/to/pretrain/swin_large_patch4_window7_224_22k.pth \
+  --trainset path/to/train_data/ --validset path/to/validation_data/ --testset path/to/test_data/ \
+  --train_csv_path configs/NIH/train.csv --valid_csv_path configs/NIH/validation.csv --test_csv_path configs/NIH/test.csv \
+  --batch-size 32 [--output <output-directory> --tag <job-tag> --num_mlp_heads 3] > log.txt
+  ```
 
----
+  You can extract validation and test ROC_AUC scores from resulting `log.txt` file.
+  
+  Note: As mentioned above, if you have all data in one folder, then the `trainset`, `validset` and `testset` arguments would point to the same folder.
 
-## 📈 Results
-
-The model was fine-tuned for **50 epochs** on an 80/20 split of the CheXpert training set.
-
-| Metric | Score | Note |
-| :--- | :--- | :--- |
-| **Peak Mean AUC** | **0.7019** | Achieved at Epoch 46 |
-| **Peak Accuracy** | **82.58%** | Achieved at Epoch 46 |
-| **Validation Loss** | **0.4081** | Converged minimum |
-
-### Visualization of Training Progress
-*(Note: Add the images generated previously to your repo's `/images` folder and link them here)*
-
-| AUC Growth | Validation Accuracy |
-| :---: | :---: |
-| ![AUC Curve](images/final_auc_curve_0_50.png) | ![Accuracy Curve](images/accuracy_curve_full_0_49.png) |
-
----
-
-## 🔧 Setup and Usage
-
-### 1. Prerequisites
-* Python 3.8+
-* PyTorch 1.12+
-* CUDA 11.0+ (Recommended for GPU training)
-
-### 2. Installation
-```bash
-git clone [https://github.com/YOUR_USERNAME/Swin-CheXpert.git](https://github.com/YOUR_USERNAME/Swin-CheXpert.git)
-cd Swin-CheXpert
-pip install -r requirements.txt
+  Note: If you want to continue a half-trained model from a checkpoint, you should comment the line specified with "TODO" in `utils.py`.
